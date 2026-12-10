@@ -1,0 +1,37 @@
+[
+  {
+    "team": "01_COMET",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "status": "Prototype; rigid segment weights, no authored animations"
+  },
+  {
+    "team": "02_IRONCLAD",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "status": "Prototype; rigid segment weights, no authored animations"
+  },
+  {
+    "team": "03_VESPER",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "status": "Prototype; rigid segment weights, no authored animations"
+  },
+  {
+    "team": "04_NOMAD",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "status": "Prototype; rigid segment weights, no authored animations"
+  },
+  {
+    "team": "05_APEX_SPRINT",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "status": "Prototype; rigid segment weights, no authored animations"
+  }
+]

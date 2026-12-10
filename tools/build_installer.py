@@ -72,17 +72,23 @@ local function ensure(parent, name, class)
     object.Parent = parent
     return object
 end
-local shared = ensure(rs, "ApexCoast", "Folder")
+-- Keep the existing project namespace; never install a second racing runtime.
+local family = rs:FindFirstChild("RumbleRides") and "RumbleRides" or (rs:FindFirstChild("ApexCoast") and "ApexCoast" or "RumbleRides")
+local shared = ensure(rs, family, "Folder")
 ensure(shared, "Remotes", "Folder")
-local server = ss:FindFirstChild("ApexCoastServer")
-if not server then server = ensure(ss, "ApexCoastServer", "Folder") end
+local server = ss:FindFirstChild(family .. "Server")
+if not server then server = ensure(ss, family .. "Server", "Folder") end
 assert(server:IsA("Folder") or server:IsA("Script"), "Unsupported server layout")
 local serviceParent = server:IsA("Script") and server or ensure(server, "Services", "Folder")
-local client = ensure(sp, "ApexCoastClient", "Folder")
-local first = ensure(game:GetService("ReplicatedFirst"), "ApexCoastBoot", "Folder")
+local client = ensure(sp, family .. "Client", "Folder")
+local first = ensure(game:GetService("ReplicatedFirst"), family .. "Boot", "Folder")
 local targets = {}
 -- Validate every target before replacing any script source.
 for index, record in ipairs(sources) do
+    if record.class == "Script" and not server:IsA("Script") then
+        local previous = server:FindFirstChild("RumbleRidesMainServer") or server:FindFirstChild("ApexCoastMainServer")
+        record.name = previous and previous.Name or (family .. "MainServer")
+    end
     local parent = record.section == "shared" and shared or record.section == "client" and client or record.section == "first" and first or serviceParent
     if record.class == "Script" then parent = server end
     local existing = record.class == "Script" and server:IsA("Script") and server or parent:FindFirstChild(record.name)

@@ -9,7 +9,7 @@ local Workspace = game:GetService("Workspace")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
-local ApexShared = ReplicatedStorage:FindFirstChild("ApexCoast") or ReplicatedStorage:WaitForChild("RumbleRides")
+local ApexShared = ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast")
 local VehicleStats = require(ApexShared:WaitForChild("VehicleStats") :: any)
 local Remotes = ApexShared:WaitForChild("Remotes") :: Folder
 
@@ -17,7 +17,12 @@ local triggerBoostRemote = Remotes:FindFirstChild("TriggerBoost") :: RemoteEvent
 local usePowerUpRemote = Remotes:FindFirstChild("UsePowerUp") :: RemoteEvent?
 
 -- Tuning stats for the active vehicle
-local tuning = VehicleStats.KSW_K1 or VehicleStats.RR_Prototype01
+local CareerRules=require(ApexShared:WaitForChild("CareerRules"))
+local baseTuning = VehicleStats.KSW_K1 or VehicleStats.RR_Prototype01
+local tuning = CareerRules.tuning(baseTuning,LocalPlayer:GetAttribute("EngineLevel"))
+LocalPlayer:GetAttributeChangedSignal("EngineLevel"):Connect(function()
+    tuning=CareerRules.tuning(baseTuning,LocalPlayer:GetAttribute("EngineLevel"))
+end)
 
 -- Driving state variables
 local throttle = 0
@@ -26,7 +31,7 @@ local isDrifting = false
 local currentSpeed = 0
 local boostMultiplier = 1.0
 local boostExpires = 0
-local Presentation = require(RumbleRidesShared:WaitForChild("SessionPresentation"))
+local Presentation = require(ApexShared:WaitForChild("SessionPresentation"))
 local cameraActive = false
 local previousCameraMode = ""
 local cameraFilter = RaycastParams.new()
@@ -41,28 +46,28 @@ local alignOrientation: AlignOrientation? = nil
 local groundFilter = RaycastParams.new()
 groundFilter.FilterType = Enum.RaycastFilterType.Exclude
 groundFilter.RespectCanCollide = true
-local held: { [string]: boolean } = {}
-local analogSteer = 0
-
+local Input = require(ApexShared:WaitForChild("DrivingInput"))
+local inputs = Input.new()
+local function refreshInput() throttle,steer,isDrifting=inputs:read() end
+local function clearInput() inputs:clear();refreshInput() end
+local function inputAllowed()
+    return LocalPlayer:GetAttribute("FrontendOpen")==false and not UserInputService:GetFocusedTextBox()
+end
 local function updateControls(actionName: string, inputState: Enum.UserInputState, inputObject: InputObject)
-    if LocalPlayer:GetAttribute("FrontendOpen") ~= false then return Enum.ContextActionResult.Pass end
-    if UserInputService:GetFocusedTextBox() then return Enum.ContextActionResult.Pass end
-    if actionName == "SteerAxis" then
-        analogSteer = inputState == Enum.UserInputState.Cancel and 0 or -inputObject.Position.X
-        if math.abs(analogSteer) < 0.15 then analogSteer = 0 end
+    local released=inputState==Enum.UserInputState.End or inputState==Enum.UserInputState.Cancel
+    if not inputAllowed() then clearInput();return Enum.ContextActionResult.Pass end
+    if actionName=="SteerAxis" then
+        inputs:axisValue(released and 0 or -inputObject.Position.X)
+    else
+        local trigger=inputObject.KeyCode==Enum.KeyCode.ButtonR2 or inputObject.KeyCode==Enum.KeyCode.ButtonL2
+        local value=released and 0 or (trigger and inputObject.Position.Z or 1)
+        inputs:set(actionName,inputObject.KeyCode,value)
+        if actionName=="UseItem" and inputState==Enum.UserInputState.Begin and activeVehicleModel and usePowerUpRemote then
+            usePowerUpRemote:FireServer()
+        end
     end
-    if inputState == Enum.UserInputState.Begin then
-        held[actionName] = true
-        if actionName == "UseItem" and activeVehicleModel then usePowerUpRemote:FireServer() end
-    elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
-        held[actionName] = nil
-    end
-    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-    if steer == 0 then steer = analogSteer end
-    isDrifting = held.Drift == true
-    if activeVehicleModel then return Enum.ContextActionResult.Sink end
-    return Enum.ContextActionResult.Pass
+    refreshInput()
+    return activeVehicleModel and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
 end
 
 -- Bind inputs
@@ -70,16 +75,17 @@ local controlsBound = false
 local function bindDrivingControls()
 if controlsBound or LocalPlayer:GetAttribute("FrontendOpen") ~= false then return end
 controlsBound = true
-ContextActionService:BindActionAtPriority("ThrottleForward", updateControls, true, 3000, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR2)
-ContextActionService:BindActionAtPriority("ThrottleBackward", updateControls, true, 3000, Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL2)
-ContextActionService:BindActionAtPriority("SteerLeft", updateControls, true, 3000, Enum.KeyCode.A, Enum.KeyCode.Left)
-ContextActionService:BindActionAtPriority("SteerRight", updateControls, true, 3000, Enum.KeyCode.D, Enum.KeyCode.Right)
+ContextActionService:BindActionAtPriority("ThrottleForward", updateControls, false, 3000, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR2)
+ContextActionService:BindActionAtPriority("ThrottleBackward", updateControls, false, 3000, Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL2)
+ContextActionService:BindActionAtPriority("SteerLeft", updateControls, false, 3000, Enum.KeyCode.A, Enum.KeyCode.Left)
+ContextActionService:BindActionAtPriority("SteerRight", updateControls, false, 3000, Enum.KeyCode.D, Enum.KeyCode.Right)
 ContextActionService:BindActionAtPriority("SteerAxis", updateControls, false, 3000, Enum.KeyCode.Thumbstick1)
-ContextActionService:BindActionAtPriority("Drift", updateControls, true, 3000, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-ContextActionService:BindActionAtPriority("UseItem", updateControls, true, 3000, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
+ContextActionService:BindActionAtPriority("Drift", updateControls, false, 3000, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+ContextActionService:BindActionAtPriority("UseItem", updateControls, false, 3000, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
 local cameraModes = {"CHASE", "WIDE", "COCKPIT", "BUMPER"}
 local currentCameraIndex = 1
 local function cycleCameraAction(actionName: string, inputState: Enum.UserInputState)
+    if not inputAllowed() then return Enum.ContextActionResult.Pass end
     if inputState == Enum.UserInputState.Begin then
         currentCameraIndex = (currentCameraIndex % #cameraModes) + 1
         local newMode = cameraModes[currentCameraIndex]
@@ -92,32 +98,24 @@ ContextActionService:BindActionAtPriority("CycleCamera", cycleCameraAction, fals
 -- Mobile touch controls are cleanly integrated into RaceHUD dock to eliminate screen clutter.
 if UserInputService.TouchEnabled then
     task.spawn(function()
-        local hud = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("ApexCoastHUD") or LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RumbleRidesHUD", 10)
+        local hud = LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RumbleRidesHUD", 10)
         if not hud then return end
         local dock = hud:WaitForChild("Root"):WaitForChild("MobileTouchDock", 10)
         if not dock then return end
         
         local function bindTouch(btnName: string, action: string)
-            local btn = dock:FindFirstChild(btnName) :: TextButton?
+            local btn=dock:FindFirstChild(btnName)
             if not btn then return end
             btn.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.Touch then
-                    held[action] = true
-                    if action == "UseItem" and activeVehicleModel and usePowerUpRemote then usePowerUpRemote:FireServer() end
-                    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-                    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-                    isDrifting = held.Drift == true
-                end
-            end)
-            btn.InputEnded:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.Touch then
-                    held[action] = nil
-                    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-                    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-                    isDrifting = held.Drift == true
-                end
+                if input.UserInputType~=Enum.UserInputType.Touch or not inputAllowed() then return end
+                inputs:set(action,input,1);refreshInput()
+                if action=="UseItem" and activeVehicleModel and usePowerUpRemote then usePowerUpRemote:FireServer() end
             end)
         end
+        local cameraButton=dock:FindFirstChild("TouchCamera")
+        if cameraButton then cameraButton.Activated:Connect(function()
+            cycleCameraAction("CycleCamera",Enum.UserInputState.Begin)
+        end) end
         bindTouch("TouchLeft", "SteerLeft")
         bindTouch("TouchRight", "SteerRight")
         bindTouch("TouchGas", "ThrottleForward")
@@ -134,10 +132,15 @@ end)
 end
 LocalPlayer:GetAttributeChangedSignal("FrontendOpen"):Connect(bindDrivingControls)
 bindDrivingControls()
-UserInputService.WindowFocusReleased:Connect(function()
-    table.clear(held)
-    throttle, steer, analogSteer, isDrifting = 0, 0, 0, false
+-- Release globally so lifting a finger outside its original button cannot stick a pedal.
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.Touch then inputs:release(input);refreshInput() end
 end)
+UserInputService.WindowFocusReleased:Connect(clearInput)
+UserInputService.TextBoxFocused:Connect(clearInput)
+UserInputService.GamepadDisconnected:Connect(clearInput)
+LocalPlayer:GetAttributeChangedSignal("FrontendOpen"):Connect(clearInput)
+LocalPlayer.CharacterRemoving:Connect(clearInput)
 
 -- Boost Pad response
 if triggerBoostRemote then
@@ -176,7 +179,7 @@ RunService.RenderStepped:Connect(function(dt: number)
             local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
             if root then
                 -- Check if character is seated or near a vehicle
-                local world = Workspace:FindFirstChild("ApexCoastWorld") or Workspace:FindFirstChild("RumbleRidesWorld")
+                local world = Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
                 if world then
                     local vehicles = world:FindFirstChild("Vehicles")
                     if vehicles then
@@ -214,21 +217,25 @@ RunService.RenderStepped:Connect(function(dt: number)
     -- Acceleration & speed calculation
     local targetSpeed = 0
     if throttle > 0 then
-        targetSpeed = tuning.TopSpeed * boostMultiplier
+        targetSpeed = tuning.TopSpeed * boostMultiplier * throttle
     elseif throttle < 0 then
-        targetSpeed = -tuning.ReverseSpeed
+        targetSpeed = tuning.ReverseSpeed * throttle
     end
 
-    local accelRate = (throttle ~= 0) and tuning.Acceleration or tuning.BrakeDeceleration
+    local braking = throttle * currentSpeed < 0
+    local accelRate = (braking or throttle == 0) and tuning.BrakeDeceleration or tuning.Acceleration
     currentSpeed = math.clamp(
-        currentSpeed + (targetSpeed - currentSpeed) * math.min(dt * accelRate * 0.1, 1),
+        currentSpeed + (targetSpeed - currentSpeed) * (1 - math.exp(-dt * accelRate * 0.1)),
         -tuning.ReverseSpeed,
         tuning.TopSpeed * boostMultiplier
     )
 
     -- Steering angle
     local steerMultiplier = isDrifting and tuning.DriftSteerMultiplier or 1.0
-    local yawDelta = steer * tuning.SteerSpeed * steerMultiplier * dt
+    -- Reduce stationary rotation and high-speed steering sensitivity; reverse steering follows travel direction.
+    local speedRatio = math.clamp(math.abs(currentSpeed) / math.max(tuning.TopSpeed, 1), 0, 1)
+    local steeringAuthority = math.clamp(math.abs(currentSpeed) / 8, 0, 1) * (1 - 0.45 * speedRatio)
+    local yawDelta = steer * tuning.SteerSpeed * steerMultiplier * steeringAuthority * math.sign(currentSpeed) * dt
 
     -- Apply CFrame orientation & velocity
     local currentCF = vehicleRoot.CFrame
@@ -245,7 +252,7 @@ RunService.RenderStepped:Connect(function(dt: number)
     
     -- Velocity forward with lateral drift slip
     local forwardVel = tangent * currentSpeed
-    local rightVel = newCF.RightVector * (isDrifting and (steer * -15) or 0)
+    local rightVel = newCF.RightVector * (isDrifting and (steer * -15 * math.clamp(math.abs(currentSpeed) / 30, 0, 1)) or 0)
     -- Preserve gravity and ramp momentum instead of resetting vertical speed each frame.
     local horizontal = forwardVel + rightVel
     local vertical = vehicleRoot.AssemblyLinearVelocity.Y
@@ -276,7 +283,7 @@ RunService.RenderStepped:Connect(function(dt: number)
             local eyePos = basePos + cf.UpVector * 1.2 + cf.LookVector * 0.3
             local lookTarget = eyePos + heading * 50 + cf.UpVector * 0.2 + (cf.RightVector * steer * 2)
             wanted = eyePos
-            target = CFrame.lookAt(eyePos, lookTarget, up)
+            target = CFrame.lookAt(eyePos, lookTarget, cf.UpVector)
         elseif mode == "BUMPER" then
             -- Forward road view beyond chassis nose
             local nose = vehicleRoot.Position + cf.LookVector * (vehicleRoot.Size.Z * .5 + 1.2)

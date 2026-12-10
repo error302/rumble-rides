@@ -13,5 +13,5 @@ function Players:GetPlayers() return {player} end
 local remote={OnServerEvent=event()}
 local remotes={FindFirstChild=function() return remote end}
 local shared={WaitForChild=function(_,name) return name end}
-local game={GetService=function(_,name) if name=="Players" then return Players end return {WaitForChild=function() return shared end} end}
+local game={GetService=function(_,name) if name=="Players" then return Players end return {FindFirstChild=function(_,name) return name=="RumbleRides" and shared or nil end,WaitForChild=function() return shared end} end}
 local Color3={fromRGB=function(r,g,b) return {r,g,b} end}

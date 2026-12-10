@@ -3,7 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
 local Config = require(ApexCoastShared:WaitForChild("Config") :: any)
 local CheckpointService = require(script.Parent:WaitForChild("CheckpointService") :: any)
 
@@ -15,7 +15,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local roundId = 0
 local stateListener: ((string, { Player }, number) -> ())? = nil
 
-function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Player }, number) -> ())?)
+function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Player }, number) -> ())?, onFinished: any)
     stateListener = onStateChanged
     ApexCoastShared:SetAttribute("RaceState", currentState)
     remotes.StateChanged = remotesFolder:WaitForChild("RaceStateChanged") :: RemoteEvent
@@ -27,15 +27,18 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
         function(player: Player, newLap: number)
             remotes.ProgressUpdated:FireClient(player, {
                 Lap = newLap,
-                TotalLaps = Config.TOTAL_LAPS
+                TotalLaps = Config.TOTAL_LAPS,
+                BestLap = CheckpointService.GetProgress(player).BestLapTime
             })
         end,
         function(player: Player, rank: number, totalTime: number)
+            if onFinished then onFinished(player,roundId,rank) end
             remotes.RaceFinished:FireAllClients({
                 Winner = player.DisplayName,
                 UserId = player.UserId,
                 Rank = rank,
-                Time = totalTime
+                Time = totalTime,
+                BestLap = CheckpointService.GetProgress(player).BestLapTime
             })
             -- Check if all finished
             RaceManager.CheckRaceCompletion()
@@ -44,7 +47,7 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
 
     -- Hook up checkpoints in workspace
     task.spawn(function()
-        local world = Workspace:WaitForChild("ApexCoastWorld", 10)
+        local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10))
         if world then
             local checkpointsFolder = world:WaitForChild("Checkpoints", 10) :: Folder?
             if checkpointsFolder then
@@ -71,14 +74,7 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
     end)
 
     Players.PlayerRemoving:Connect(function(player)
-        local index = table.find(activeRacers, player)
-        if index then table.remove(activeRacers, index) end
-        if #activeRacers == 0 then
-            roundId += 1 -- Invalidate countdown, timeout, and restart callbacks.
-            RaceManager.SetState(Config.RACE_STATES.WAITING)
-        else
-            RaceManager.CheckRaceCompletion()
-        end
+        RaceManager.Withdraw(player)
     end)
 
     -- Periodic live leaderboard loop
@@ -90,6 +86,23 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
             end
         end
     end)
+end
+
+function RaceManager.Withdraw(player: Player)
+    local progress=CheckpointService.GetProgress(player)
+    local result=progress and progress.Finished and {
+        Rank=progress.FinishPosition, Time=progress.TotalRaceTime, BestLap=progress.BestLapTime,
+    } or nil
+    local index=table.find(activeRacers,player)
+    if index then table.remove(activeRacers,index) end
+    CheckpointService.RemovePlayer(player)
+    if #activeRacers==0 then
+        roundId+=1 -- Cancel the old countdown and timeout, including a mid-countdown withdrawal.
+        RaceManager.SetState(Config.RACE_STATES.WAITING)
+    else
+        RaceManager.CheckRaceCompletion()
+    end
+    return result
 end
 
 function RaceManager.SetState(newState: string)
@@ -187,10 +200,18 @@ function RaceManager.UpdateStandings()
         return a.Score > b.Score
     end)
 
+    local rows = {}
+    for rank, entry in ipairs(standings) do
+        table.insert(rows, {Rank = rank, UserId = entry.Player.UserId,
+            Name = entry.Player.DisplayName, Finished = entry.Finished})
+    end
     for rank, entry in ipairs(standings) do
         remotes.ProgressUpdated:FireClient(entry.Player, {
             Rank = rank,
             TotalRacers = #standings,
+            Standings = rows,
+            Elapsed = CheckpointService.GetProgress(entry.Player).TotalRaceTime or (os.clock() - CheckpointService.GetProgress(entry.Player).RaceStartTick),
+            BestLap = CheckpointService.GetProgress(entry.Player).BestLapTime,
             Lap = CheckpointService.GetProgress(entry.Player).CurrentLap,
             TotalLaps = Config.TOTAL_LAPS
         })
@@ -217,12 +238,8 @@ function RaceManager.EndRace()
     if currentState ~= Config.RACE_STATES.RACING then return end
     RaceManager.UpdateStandings()
     RaceManager.SetState(Config.RACE_STATES.FINISHED)
-    local thisRound = roundId
-    task.delay(Config.INTERMISSION_SECONDS, function()
-        if thisRound == roundId and currentState == Config.RACE_STATES.FINISHED then
-            RaceManager.StartCountdown()
-        end
-    end)
+    -- Results remain available until players explicitly choose another race.
+    for _,player in ipairs(activeRacers) do player:SetAttribute("RaceReady",false) end
 end
 
 return RaceManager

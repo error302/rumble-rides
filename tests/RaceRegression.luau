@@ -10,6 +10,8 @@ local a = {Name = 'A', DisplayName = 'Driver A', UserId = 1, Parent = Players}
 local b = {Name = 'B', DisplayName = 'Driver B', UserId = 2, Parent = Players}
 function a:GetAttribute(name) return name == 'RaceReady' and self.ready == true end
 function b:GetAttribute(name) return name == 'RaceReady' and self.ready == true end
+function a:SetAttribute(name,value) if name=="RaceReady" then self.ready=value end end
+function b:SetAttribute(name,value) if name=="RaceReady" then self.ready=value end end
 a.ready, b.ready = true, true
 local function lap(player, duration)
     advance(duration)
@@ -69,6 +71,16 @@ check('standings retain lead after last checkpoint before finish line', function
     for _, e in ipairs(events) do if e.player == a then rank = e.args[1].Rank end end
     assert(rank == 1, 'leader incorrectly ranked ' .. tostring(rank))
 end)
+check('standings payload contains real identities and authoritative elapsed time', function()
+    table.clear(events)
+    Race.UpdateStandings()
+    local payload
+    for _,e in ipairs(events) do if e.player==a then payload=e.args[1] end end
+    assert(payload and #payload.Standings==2)
+    assert(payload.Standings[1].UserId==a.UserId and payload.Standings[1].Name==a.DisplayName)
+    assert(payload.Standings[2].UserId==b.UserId)
+    assert(payload.Elapsed==now-CP.GetProgress(a).RaceStartTick)
+end)
 check('lap HUD receives a data table for that racer only', function()
     table.clear(events)
     CP.HandleCheckpointHit(a, 1)
@@ -86,14 +98,29 @@ check('disconnecting last unfinished racer ends round without blocking', functio
     Players.PlayerRemoving:Fire(b)
     assert(Race.GetState() == 'Finished', 'race stuck after disconnect')
 end)
-check('intermission restarts once', function()
+check('results do not force another race', function()
     advance(Config.INTERMISSION_SECONDS + Config.COUNTDOWN_SECONDS + 1)
-    assert(Race.GetState() == 'Racing')
-    assert(CP.GetProgress(a).CurrentLap == 1)
+    assert(Race.GetState()=='Finished')
+    assert(a.ready==false)
+end)
+check('explicit rejoin starts a fresh race', function()
+    a.ready=true
+    task.spawn(Race.StartCountdown);advance(Config.COUNTDOWN_SECONDS+1)
+    assert(Race.GetState()=='Racing' and CP.GetProgress(a).CurrentLap==1)
 end)
 check('unfinished race times out', function()
     advance(Config.MAX_RACE_SECONDS)
     assert(Race.GetState() == 'Finished', 'round can remain stuck forever')
+end)
+check('withdraw cancels countdown and removes checkpoint eligibility', function()
+    a.ready=true
+    task.spawn(Race.StartCountdown);advance(1)
+    assert(Race.GetState()=='Countdown')
+    a.ready=false;Race.Withdraw(a)
+    advance(Config.COUNTDOWN_SECONDS+1)
+    assert(Race.GetState()=='Waiting' and CP.GetProgress(a)==nil)
+    CP.HandleCheckpointHit(a,2)
+    assert(CP.GetProgress(a)==nil)
 end)
 print(string.format('%d/%d checks passed', checks - failures, checks))
 assert(failures == 0, 'Regression failures: ' .. failures)

@@ -7,10 +7,11 @@ local Lighting = game:GetService("Lighting")
 
 -- 🏎️ APEX COAST AUTOMATIC ENVIRONMENT & GRAPHICS INITIALIZATION
 -- 1. Suppress Roblox procedural 3D grass decoration (stops grass blades piercing road surfaces)
-Workspace.Terrain.Decoration = false
+-- Road underlay is authored as Ground by BuildWoodlandLandscape.
+-- Terrain decoration is an editor setting, not a runtime dependency.
 
 -- 2. Apply Premium Motorsport Lighting Stack & Atmospheric Stack (Sunset Golden Hour)
-Lighting.Technology = Enum.Technology.Future
+-- Configure the renderer in Studio; runtime scripts must not set it.
 Lighting.ClockTime = 16.7
 Lighting.Brightness = 2.4
 Lighting.ExposureCompensation = 0.08
@@ -56,29 +57,39 @@ sunRays.Parent = Lighting
 
 -- Archived track copies must not collide with racers or act as extra spawn points.
 -- Preserve them outside Workspace for this server session.
-local world = Workspace:WaitForChild("ApexCoastWorld", 10)
+local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10))
 assert(world, "Build a Apex Coast track before starting the server")
 
--- Cleanse any track parts using Grass material to solid asphalt/smooth plastic
-for _, desc in ipairs(world:GetDescendants()) do
-    if desc:IsA("BasePart") and desc.Material == Enum.Material.Grass then
-        desc.Material = Enum.Material.SmoothPlastic
-        if desc.Name:find("Runoff") then
-            desc.Material = Enum.Material.Pebble
-            desc.Color = Color3.fromRGB(145, 138, 125)
-        else
-            desc.Color = Color3.fromRGB(45, 65, 48)
-        end
-    end
-end
-
+-- Preserve authored grass, runoff, and foliage materials; repair road underlay in edit mode.
 local archivedTracks = world:FindFirstChild("TrackSets")
 if archivedTracks then archivedTracks.Parent = ServerStorage end
 local existingVehicles = world:FindFirstChild("Vehicles")
 local displayPrototype = existingVehicles and existingVehicles:FindFirstChild("RR_Prototype01")
 if displayPrototype then displayPrototype.Parent = ServerStorage end
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
+-- Publish a compact full circuit outline so streaming cannot truncate the HUD map.
+local oldRoute = ApexCoastShared:FindFirstChild("CircuitRoute")
+if oldRoute then oldRoute:Destroy() end
+local route = Instance.new("Folder")
+route.Name = "CircuitRoute"
+route:SetAttribute("DisplayName", world:GetAttribute("TrackName") or world:GetAttribute("DisplayName") or "RUMBLE RIDES CIRCUIT")
+route:SetAttribute("LengthStuds",world:GetAttribute("RouteLengthStuds") or 0)
+local roads = {}
+local track = world:FindFirstChild("Track")
+if track then
+    for _,part in ipairs(track:GetChildren()) do
+        if part:IsA("BasePart") and part.Name:match("^Road_?%d+$") then table.insert(roads,part) end
+    end
+end
+table.sort(roads,function(a,b) return tonumber(a.Name:match("%d+")) < tonumber(b.Name:match("%d+")) end)
+local step = math.max(1,math.ceil(#roads/320))
+for i=1,#roads,step do
+    local point=Instance.new("Vector3Value")
+    point.Name=tostring(i); point.Value=roads[i].Position; point.Parent=route
+end
+route.Parent=ApexCoastShared
+
 local RemotesFolder = ApexCoastShared:FindFirstChild("Remotes") :: Folder?
 if not RemotesFolder then
     RemotesFolder = Instance.new("Folder")
@@ -108,6 +119,8 @@ ensureRemote("RaceFinished")
 local worldEventRemote = ensureRemote("WorldEventChanged") :: RemoteEvent
 local joinRaceRemote = ensureRemote("JoinRace") :: RemoteEvent
 local joinStatusRemote = ensureRemote("JoinStatus") :: RemoteEvent
+local returnGarageRemote = ensureRemote("ReturnToGarage") :: RemoteEvent
+local returnGarageStatus = ensureRemote("ReturnToGarageStatus") :: RemoteEvent
 
 -- Universal Service Loader (supports both Rojo and MasterInstaller hierarchies)
 local function getService(name: string): any
@@ -137,6 +150,8 @@ local VoiceChatManager = getService("VoiceChatManager")
 -- Initialize core multiplayer services
 VehicleSpawnerService.Init()
 getService("PaintService").Init(RemotesFolder)
+local CareerService=getService("CareerService")
+CareerService.Init(RemotesFolder)
 RaceManager.Init(RemotesFolder, function(state, racers, roundId)
     if state == Config.RACE_STATES.COUNTDOWN then
         VehicleSpawnerService.ResetGrid(racers)
@@ -144,7 +159,7 @@ RaceManager.Init(RemotesFolder, function(state, racers, roundId)
     elseif state == Config.RACE_STATES.RACING or state == Config.RACE_STATES.WAITING then
         VehicleSpawnerService.SetVehiclesFrozen(false)
     end
-end)
+end, CareerService.AwardFinish)
 VoiceChatManager.Init()
 
 -- Multiplayer vehicle spawning & seat assignment for all joining racers
@@ -167,17 +182,36 @@ local joining: { [Player]: boolean } = {}
 joinRaceRemote.OnServerEvent:Connect(function(player)
     if joining[player] then return end
     if player:GetAttribute("RaceReady") then joinStatusRemote:FireClient(player, true); return end
+    local state=RaceManager.GetState()
+    if state~=Config.RACE_STATES.WAITING and state~=Config.RACE_STATES.FINISHED then
+        joinStatusRemote:FireClient(player,false,"A race is in progress. Join when the session finishes.")
+        return
+    end
     joining[player] = true
     local ok, car = pcall(VehicleSpawnerService.SpawnVehicleForPlayer, player, player.Character)
     joining[player] = nil
     if player.Parent ~= Players then return end
     if ok and car then
+        local stateAfterSpawn=RaceManager.GetState()
+        if stateAfterSpawn~=Config.RACE_STATES.WAITING and stateAfterSpawn~=Config.RACE_STATES.FINISHED then
+            VehicleSpawnerService.ReturnToPaddock(player)
+            joinStatusRemote:FireClient(player,false,"The grid closed while your car was preparing. Join the next session.")
+            return
+        end
         player:SetAttribute("RaceReady", true)
         joinStatusRemote:FireClient(player, true)
+        if RaceManager.GetState()==Config.RACE_STATES.FINISHED then task.spawn(RaceManager.StartCountdown) end
     else
         joinStatusRemote:FireClient(player, false, "Your car is not ready yet. Please try again.")
         if not ok then warn("[Apex Coast] Join failed: " .. tostring(car)) end
     end
+end)
+returnGarageRemote.OnServerEvent:Connect(function(player)
+    if joining[player] then returnGarageStatus:FireClient(player,false,"Your car is still preparing. Try again shortly.");return end
+    player:SetAttribute("RaceReady",false)
+    local result=RaceManager.Withdraw(player)
+    VehicleSpawnerService.ReturnToPaddock(player)
+    returnGarageStatus:FireClient(player,true,result)
 end)
 Players.PlayerRemoving:Connect(function(player) joining[player] = nil end)
 

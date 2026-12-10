@@ -19,7 +19,7 @@ local spawning: { [Player]: Model } = {}
 local restoreAppearance: { [Player]: () -> () } = {}
 
 local function getOrCreateWorldFolder(name: string): Folder
-    local world = Workspace:WaitForChild("ApexCoastWorld", 10) :: Folder
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10)) :: Folder
     assert(world, "ApexCoastWorld missing; build a track before playing")
     local folder = world:FindFirstChild(name)
     if not folder then
@@ -45,7 +45,7 @@ local function getAvailableSlot(player: Player): number?
 end
 
 local function gridCFrame(slotNum: number): CFrame
-    local world = Workspace:FindFirstChild("ApexCoastWorld")
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld"))
     local points = world and world:FindFirstChild("SpawnPoints")
     local point = points and points:FindFirstChild("GridSlot_" .. slotNum)
     if point and point:IsA("BasePart") then return point.CFrame * CFrame.new(0, 3.2, 0) end
@@ -83,7 +83,7 @@ local function spawnVehicle(player: Player, expectedCharacter: Model?): Model?
     -- Remove existing car if any
     VehicleSpawnerService.DespawnVehicle(player)
 
-    local world = Workspace:FindFirstChild("ApexCoastWorld")
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld"))
     if not world then return nil end
 
     local vehiclesFolder = getOrCreateWorldFolder("Vehicles")
@@ -265,6 +265,17 @@ function VehicleSpawnerService.DespawnVehicle(player: Player)
         car:Destroy()
     end
     playerVehicles[player] = nil
+end
+
+function VehicleSpawnerService.ReturnToPaddock(player: Player)
+    spawning[player]=nil
+    VehicleSpawnerService.DespawnVehicle(player)
+    for slot,occupant in pairs(gridSlots) do if occupant==player then gridSlots[slot]=nil end end
+    local world=Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
+    local spawn=world and world:FindFirstChild("PaddockSpawn")
+    if player.Character and spawn and spawn:IsA("BasePart") then
+        player.Character:PivotTo(spawn.CFrame*CFrame.new(0,4,0))
+    end
 end
 
 function VehicleSpawnerService.GetVehicle(player: Player): Model?

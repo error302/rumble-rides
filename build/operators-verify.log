@@ -1,0 +1,761 @@
+00:04.719  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\build\assets\racing-operators\01_COMET_Driver.blend"
+Warning: Library file, loading empty scene
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+20:39:49 | INFO: Starting glTF 2.0 export
+20:39:49 | INFO: Extracting primitive: Cube.001
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.014
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.019
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.016
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.021
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.002
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.012
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.008
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.010
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.003
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.004
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.005
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.006
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.005
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.010
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.004
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.008
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.006
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.017
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.022
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.011
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.003
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.013
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.018
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.008
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.002
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.006
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.004
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.007
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.009
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.009
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.015
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.020
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.001
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.005
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.007
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.012
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: 01_COMET-Torso
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.003
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cone.007
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: 01_COMET-Visor
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.001
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Sphere.002
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: 01_COMET-VisorSeal
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: 01_COMET-Waist
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Extracting primitive: Cube.011
+20:39:49 | INFO: Primitives created: 1
+20:39:49 | INFO: Finished glTF 2.0 export in 0.47211766242980957 s
+
+20:39:49 | INFO: Data are loaded, start creating Blender stuff
+20:39:49 | INFO: Blender create Mesh node Cube.001
+20:39:49 | INFO: Blender create Mesh node Cube.014
+20:39:49 | INFO: Blender create Mesh node Cube.019
+20:39:49 | INFO: Blender create Mesh node Cube.016
+20:39:49 | INFO: Blender create Mesh node Cube.021
+20:39:49 | INFO: Blender create Mesh node Cube.002
+20:39:49 | INFO: Blender create Mesh node Cube.012
+20:39:49 | INFO: Blender create Mesh node Cube.008
+20:39:49 | INFO: Blender create Mesh node Cube.010
+20:39:49 | INFO: Blender create Mesh node Cube.003
+20:39:49 | INFO: Blender create Mesh node Cube.004
+20:39:49 | INFO: Blender create Mesh node Cube.005
+20:39:49 | INFO: Blender create Mesh node Cube.006
+20:39:49 | INFO: Blender create Mesh node Cone
+20:39:49 | INFO: Blender create Mesh node Sphere.005
+20:39:49 | INFO: Blender create Mesh node Sphere.010
+20:39:49 | INFO: Blender create Mesh node Cone.004
+20:39:49 | INFO: Blender create Mesh node Cone.008
+20:39:49 | INFO: Blender create Mesh node Sphere.006
+20:39:49 | INFO: Blender create Mesh node Cube.017
+20:39:49 | INFO: Blender create Mesh node Cube.022
+20:39:49 | INFO: Blender create Mesh node Sphere.011
+20:39:49 | INFO: Blender create Mesh node Sphere
+20:39:49 | INFO: Blender create Mesh node Sphere.003
+20:39:49 | INFO: Blender create Mesh node Cube.013
+20:39:49 | INFO: Blender create Mesh node Cube.018
+20:39:49 | INFO: Blender create Mesh node Sphere.008
+20:39:49 | INFO: Blender create Mesh node Cone.002
+20:39:49 | INFO: Blender create Mesh node Cone.006
+20:39:49 | INFO: Blender create Mesh node Sphere.004
+20:39:49 | INFO: Blender create Mesh node Cube.007
+20:39:49 | INFO: Blender create Mesh node Cube.009
+20:39:49 | INFO: Blender create Mesh node Sphere.009
+20:39:49 | INFO: Blender create Mesh node Cube.015
+20:39:49 | INFO: Blender create Mesh node Cube.020
+20:39:49 | INFO: Blender create Mesh node Cone.001
+20:39:49 | INFO: Blender create Mesh node Cone.005
+20:39:49 | INFO: Blender create Mesh node Sphere.007
+20:39:49 | INFO: Blender create Mesh node Sphere.012
+20:39:49 | INFO: Blender create Mesh node 01_COMET-Torso
+20:39:49 | INFO: Blender create Mesh node Cone.003
+20:39:50 | INFO: Blender create Mesh node Cone.007
+20:39:50 | INFO: Blender create Mesh node 01_COMET-Visor
+20:39:50 | INFO: Blender create Mesh node Sphere.001
+20:39:50 | INFO: Blender create Mesh node Sphere.002
+20:39:50 | INFO: Blender create Mesh node 01_COMET-VisorSeal
+20:39:50 | INFO: Blender create Mesh node 01_COMET-Waist
+20:39:50 | INFO: Blender create Mesh node Cube.011
+20:39:50 | INFO: glTF import finished in 0.33s
+00:07.047  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\build\assets\racing-operators\02_IRONCLAD_Driver.blend"
+Warning: Library file, loading empty scene
+20:39:50 | INFO: Starting glTF 2.0 export
+20:39:50 | INFO: Extracting primitive: Cube.023
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.036
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.041
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.038
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.043
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.024
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.034
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.030
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.032
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.025
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.026
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.027
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.028
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.009
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.018
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.023
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.013
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.017
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.019
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.039
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.044
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.024
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.013
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.016
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.035
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.040
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.021
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.011
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.015
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.017
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.029
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.031
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.022
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.037
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.042
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.010
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.014
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.020
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.025
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: 02_IRONCLAD-Torso
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.012
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cone.016
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: 02_IRONCLAD-Visor
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.014
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Sphere.015
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: 02_IRONCLAD-VisorSeal
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: 02_IRONCLAD-Waist
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Extracting primitive: Cube.033
+20:39:50 | INFO: Primitives created: 1
+20:39:50 | INFO: Finished glTF 2.0 export in 0.41655659675598145 s
+
+20:39:50 | INFO: Data are loaded, start creating Blender stuff
+20:39:50 | INFO: Blender create Mesh node Cube.023
+20:39:50 | INFO: Blender create Mesh node Cube.036
+20:39:50 | INFO: Blender create Mesh node Cube.041
+20:39:50 | INFO: Blender create Mesh node Cube.038
+20:39:50 | INFO: Blender create Mesh node Cube.043
+20:39:50 | INFO: Blender create Mesh node Cube.024
+20:39:50 | INFO: Blender create Mesh node Cube.034
+20:39:50 | INFO: Blender create Mesh node Cube.030
+20:39:50 | INFO: Blender create Mesh node Cube.032
+20:39:50 | INFO: Blender create Mesh node Cube.025
+20:39:50 | INFO: Blender create Mesh node Cube.026
+20:39:50 | INFO: Blender create Mesh node Cube.027
+20:39:50 | INFO: Blender create Mesh node Cube.028
+20:39:50 | INFO: Blender create Mesh node Cone.009
+20:39:50 | INFO: Blender create Mesh node Sphere.018
+20:39:50 | INFO: Blender create Mesh node Sphere.023
+20:39:50 | INFO: Blender create Mesh node Cone.013
+20:39:50 | INFO: Blender create Mesh node Cone.017
+20:39:50 | INFO: Blender create Mesh node Sphere.019
+20:39:50 | INFO: Blender create Mesh node Cube.039
+20:39:50 | INFO: Blender create Mesh node Cube.044
+20:39:50 | INFO: Blender create Mesh node Sphere.024
+20:39:50 | INFO: Blender create Mesh node Sphere.013
+20:39:50 | INFO: Blender create Mesh node Sphere.016
+20:39:50 | INFO: Blender create Mesh node Cube.035
+20:39:50 | INFO: Blender create Mesh node Cube.040
+20:39:50 | INFO: Blender create Mesh node Sphere.021
+20:39:50 | INFO: Blender create Mesh node Cone.011
+20:39:50 | INFO: Blender create Mesh node Cone.015
+20:39:50 | INFO: Blender create Mesh node Sphere.017
+20:39:50 | INFO: Blender create Mesh node Cube.029
+20:39:50 | INFO: Blender create Mesh node Cube.031
+20:39:50 | INFO: Blender create Mesh node Sphere.022
+20:39:50 | INFO: Blender create Mesh node Cube.037
+20:39:50 | INFO: Blender create Mesh node Cube.042
+20:39:50 | INFO: Blender create Mesh node Cone.010
+20:39:50 | INFO: Blender create Mesh node Cone.014
+20:39:50 | INFO: Blender create Mesh node Sphere.020
+20:39:50 | INFO: Blender create Mesh node Sphere.025
+20:39:50 | INFO: Blender create Mesh node 02_IRONCLAD-Torso
+20:39:50 | INFO: Blender create Mesh node Cone.012
+20:39:50 | INFO: Blender create Mesh node Cone.016
+20:39:50 | INFO: Blender create Mesh node 02_IRONCLAD-Visor
+20:39:50 | INFO: Blender create Mesh node Sphere.014
+20:39:50 | INFO: Blender create Mesh node Sphere.015
+20:39:50 | INFO: Blender create Mesh node 02_IRONCLAD-VisorSeal
+20:39:50 | INFO: Blender create Mesh node 02_IRONCLAD-Waist
+20:39:50 | INFO: Blender create Mesh node Cube.033
+20:39:50 | INFO: glTF import finished in 0.34s
+00:07.985  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\build\assets\racing-operators\03_VESPER_Driver.blend"
+Warning: Library file, loading empty scene
+20:39:51 | INFO: Starting glTF 2.0 export
+20:39:51 | INFO: Extracting primitive: Cube.045
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.058
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.063
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.060
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.065
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.046
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.056
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.052
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.054
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.047
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.048
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.049
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.050
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.018
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.031
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.036
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.022
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.026
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.032
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.061
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.066
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.037
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.026
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.029
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.057
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.062
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.034
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.020
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.024
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.030
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.051
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.053
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.035
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.059
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.064
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.019
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.023
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.033
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.038
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: 03_VESPER-Torso
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.021
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cone.025
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: 03_VESPER-Visor
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.027
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Sphere.028
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: 03_VESPER-VisorSeal
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: 03_VESPER-Waist
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Extracting primitive: Cube.055
+20:39:51 | INFO: Primitives created: 1
+20:39:51 | INFO: Finished glTF 2.0 export in 0.4549713134765625 s
+
+20:39:51 | INFO: Data are loaded, start creating Blender stuff
+20:39:51 | INFO: Blender create Mesh node Cube.045
+20:39:51 | INFO: Blender create Mesh node Cube.058
+20:39:51 | INFO: Blender create Mesh node Cube.063
+20:39:51 | INFO: Blender create Mesh node Cube.060
+20:39:51 | INFO: Blender create Mesh node Cube.065
+20:39:51 | INFO: Blender create Mesh node Cube.046
+20:39:51 | INFO: Blender create Mesh node Cube.056
+20:39:51 | INFO: Blender create Mesh node Cube.052
+20:39:51 | INFO: Blender create Mesh node Cube.054
+20:39:51 | INFO: Blender create Mesh node Cube.047
+20:39:51 | INFO: Blender create Mesh node Cube.048
+20:39:51 | INFO: Blender create Mesh node Cube.049
+20:39:51 | INFO: Blender create Mesh node Cube.050
+20:39:51 | INFO: Blender create Mesh node Cone.018
+20:39:51 | INFO: Blender create Mesh node Sphere.031
+20:39:51 | INFO: Blender create Mesh node Sphere.036
+20:39:51 | INFO: Blender create Mesh node Cone.022
+20:39:51 | INFO: Blender create Mesh node Cone.026
+20:39:51 | INFO: Blender create Mesh node Sphere.032
+20:39:51 | INFO: Blender create Mesh node Cube.061
+20:39:51 | INFO: Blender create Mesh node Cube.066
+20:39:51 | INFO: Blender create Mesh node Sphere.037
+20:39:51 | INFO: Blender create Mesh node Sphere.026
+20:39:51 | INFO: Blender create Mesh node Sphere.029
+20:39:51 | INFO: Blender create Mesh node Cube.057
+20:39:51 | INFO: Blender create Mesh node Cube.062
+20:39:51 | INFO: Blender create Mesh node Sphere.034
+20:39:51 | INFO: Blender create Mesh node Cone.020
+20:39:51 | INFO: Blender create Mesh node Cone.024
+20:39:51 | INFO: Blender create Mesh node Sphere.030
+20:39:51 | INFO: Blender create Mesh node Cube.051
+20:39:51 | INFO: Blender create Mesh node Cube.053
+20:39:51 | INFO: Blender create Mesh node Sphere.035
+20:39:51 | INFO: Blender create Mesh node Cube.059
+20:39:51 | INFO: Blender create Mesh node Cube.064
+20:39:51 | INFO: Blender create Mesh node Cone.019
+20:39:51 | INFO: Blender create Mesh node Cone.023
+20:39:51 | INFO: Blender create Mesh node Sphere.033
+20:39:51 | INFO: Blender create Mesh node Sphere.038
+20:39:51 | INFO: Blender create Mesh node 03_VESPER-Torso
+20:39:51 | INFO: Blender create Mesh node Cone.021
+20:39:51 | INFO: Blender create Mesh node Cone.025
+20:39:51 | INFO: Blender create Mesh node 03_VESPER-Visor
+20:39:51 | INFO: Blender create Mesh node Sphere.027
+20:39:51 | INFO: Blender create Mesh node Sphere.028
+20:39:51 | INFO: Blender create Mesh node 03_VESPER-VisorSeal
+20:39:51 | INFO: Blender create Mesh node 03_VESPER-Waist
+20:39:51 | INFO: Blender create Mesh node Cube.055
+20:39:51 | INFO: glTF import finished in 0.31s
+00:08.938  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\build\assets\racing-operators\04_NOMAD_Driver.blend"
+Warning: Library file, loading empty scene
+20:39:52 | INFO: Starting glTF 2.0 export
+20:39:52 | INFO: Extracting primitive: Cube.067
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.080
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.085
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.082
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.087
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.068
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.078
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.074
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.076
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.069
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.070
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.071
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.072
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.027
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.044
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.049
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.031
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.035
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.045
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.083
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.088
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.050
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.039
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.042
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.079
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.084
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.047
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.029
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.033
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.043
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.073
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.075
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.048
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.081
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.086
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.028
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.032
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.046
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.051
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: 04_NOMAD-Torso
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.030
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cone.034
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: 04_NOMAD-Visor
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.040
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Sphere.041
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: 04_NOMAD-VisorSeal
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: 04_NOMAD-Waist
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.077
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Finished glTF 2.0 export in 0.43699193000793457 s
+
+20:39:52 | INFO: Data are loaded, start creating Blender stuff
+20:39:52 | INFO: Blender create Mesh node Cube.067
+20:39:52 | INFO: Blender create Mesh node Cube.080
+20:39:52 | INFO: Blender create Mesh node Cube.085
+20:39:52 | INFO: Blender create Mesh node Cube.082
+20:39:52 | INFO: Blender create Mesh node Cube.087
+20:39:52 | INFO: Blender create Mesh node Cube.068
+20:39:52 | INFO: Blender create Mesh node Cube.078
+20:39:52 | INFO: Blender create Mesh node Cube.074
+20:39:52 | INFO: Blender create Mesh node Cube.076
+20:39:52 | INFO: Blender create Mesh node Cube.069
+20:39:52 | INFO: Blender create Mesh node Cube.070
+20:39:52 | INFO: Blender create Mesh node Cube.071
+20:39:52 | INFO: Blender create Mesh node Cube.072
+20:39:52 | INFO: Blender create Mesh node Cone.027
+20:39:52 | INFO: Blender create Mesh node Sphere.044
+20:39:52 | INFO: Blender create Mesh node Sphere.049
+20:39:52 | INFO: Blender create Mesh node Cone.031
+20:39:52 | INFO: Blender create Mesh node Cone.035
+20:39:52 | INFO: Blender create Mesh node Sphere.045
+20:39:52 | INFO: Blender create Mesh node Cube.083
+20:39:52 | INFO: Blender create Mesh node Cube.088
+20:39:52 | INFO: Blender create Mesh node Sphere.050
+20:39:52 | INFO: Blender create Mesh node Sphere.039
+20:39:52 | INFO: Blender create Mesh node Sphere.042
+20:39:52 | INFO: Blender create Mesh node Cube.079
+20:39:52 | INFO: Blender create Mesh node Cube.084
+20:39:52 | INFO: Blender create Mesh node Sphere.047
+20:39:52 | INFO: Blender create Mesh node Cone.029
+20:39:52 | INFO: Blender create Mesh node Cone.033
+20:39:52 | INFO: Blender create Mesh node Sphere.043
+20:39:52 | INFO: Blender create Mesh node Cube.073
+20:39:52 | INFO: Blender create Mesh node Cube.075
+20:39:52 | INFO: Blender create Mesh node Sphere.048
+20:39:52 | INFO: Blender create Mesh node Cube.081
+20:39:52 | INFO: Blender create Mesh node Cube.086
+20:39:52 | INFO: Blender create Mesh node Cone.028
+20:39:52 | INFO: Blender create Mesh node Cone.032
+20:39:52 | INFO: Blender create Mesh node Sphere.046
+20:39:52 | INFO: Blender create Mesh node Sphere.051
+20:39:52 | INFO: Blender create Mesh node 04_NOMAD-Torso
+20:39:52 | INFO: Blender create Mesh node Cone.030
+20:39:52 | INFO: Blender create Mesh node Cone.034
+20:39:52 | INFO: Blender create Mesh node 04_NOMAD-Visor
+20:39:52 | INFO: Blender create Mesh node Sphere.040
+20:39:52 | INFO: Blender create Mesh node Sphere.041
+20:39:52 | INFO: Blender create Mesh node 04_NOMAD-VisorSeal
+20:39:52 | INFO: Blender create Mesh node 04_NOMAD-Waist
+20:39:52 | INFO: Blender create Mesh node Cube.077
+20:39:52 | INFO: glTF import finished in 0.27s
+00:09.813  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\build\assets\racing-operators\05_APEX_SPRINT_Driver.blend"
+Warning: Library file, loading empty scene
+20:39:52 | INFO: Starting glTF 2.0 export
+20:39:52 | INFO: Extracting primitive: Cube.089
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.102
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.107
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.104
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.109
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.090
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.100
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.096
+20:39:52 | INFO: Primitives created: 1
+20:39:52 | INFO: Extracting primitive: Cube.098
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.091
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.092
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.093
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.094
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.036
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.057
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.062
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.040
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.044
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.058
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.105
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.110
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.063
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.052
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.055
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.101
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.106
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.060
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.038
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.042
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.056
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.095
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.097
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.061
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.103
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.108
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.037
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.041
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.059
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.064
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: 05_APEX_SPRINT-Torso
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.039
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cone.043
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: 05_APEX_SPRINT-Visor
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.053
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Sphere.054
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: 05_APEX_SPRINT-VisorSeal
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: 05_APEX_SPRINT-Waist
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Extracting primitive: Cube.099
+20:39:53 | INFO: Primitives created: 1
+20:39:53 | INFO: Finished glTF 2.0 export in 0.45659327507019043 s
+
+20:39:53 | INFO: Data are loaded, start creating Blender stuff
+20:39:53 | INFO: Blender create Mesh node Cube.089
+20:39:53 | INFO: Blender create Mesh node Cube.102
+20:39:53 | INFO: Blender create Mesh node Cube.107
+20:39:53 | INFO: Blender create Mesh node Cube.104
+20:39:53 | INFO: Blender create Mesh node Cube.109
+20:39:53 | INFO: Blender create Mesh node Cube.090
+20:39:53 | INFO: Blender create Mesh node Cube.100
+20:39:53 | INFO: Blender create Mesh node Cube.096
+20:39:53 | INFO: Blender create Mesh node Cube.098
+20:39:53 | INFO: Blender create Mesh node Cube.091
+20:39:53 | INFO: Blender create Mesh node Cube.092
+20:39:53 | INFO: Blender create Mesh node Cube.093
+20:39:53 | INFO: Blender create Mesh node Cube.094
+20:39:53 | INFO: Blender create Mesh node Cone.036
+20:39:53 | INFO: Blender create Mesh node Sphere.057
+20:39:53 | INFO: Blender create Mesh node Sphere.062
+20:39:53 | INFO: Blender create Mesh node Cone.040
+20:39:53 | INFO: Blender create Mesh node Cone.044
+20:39:53 | INFO: Blender create Mesh node Sphere.058
+20:39:53 | INFO: Blender create Mesh node Cube.105
+20:39:53 | INFO: Blender create Mesh node Cube.110
+20:39:53 | INFO: Blender create Mesh node Sphere.063
+20:39:53 | INFO: Blender create Mesh node Sphere.052
+20:39:53 | INFO: Blender create Mesh node Sphere.055
+20:39:53 | INFO: Blender create Mesh node Cube.101
+20:39:53 | INFO: Blender create Mesh node Cube.106
+20:39:53 | INFO: Blender create Mesh node Sphere.060
+20:39:53 | INFO: Blender create Mesh node Cone.038
+20:39:53 | INFO: Blender create Mesh node Cone.042
+20:39:53 | INFO: Blender create Mesh node Sphere.056
+20:39:53 | INFO: Blender create Mesh node Cube.095
+20:39:53 | INFO: Blender create Mesh node Cube.097
+20:39:53 | INFO: Blender create Mesh node Sphere.061
+20:39:53 | INFO: Blender create Mesh node Cube.103
+20:39:53 | INFO: Blender create Mesh node Cube.108
+20:39:53 | INFO: Blender create Mesh node Cone.037
+20:39:53 | INFO: Blender create Mesh node Cone.041
+20:39:53 | INFO: Blender create Mesh node Sphere.059
+20:39:53 | INFO: Blender create Mesh node Sphere.064
+20:39:53 | INFO: Blender create Mesh node 05_APEX_SPRINT-Torso
+20:39:53 | INFO: Blender create Mesh node Cone.039
+20:39:53 | INFO: Blender create Mesh node Cone.043
+20:39:53 | INFO: Blender create Mesh node 05_APEX_SPRINT-Visor
+20:39:53 | INFO: Blender create Mesh node Sphere.053
+20:39:53 | INFO: Blender create Mesh node Sphere.054
+20:39:53 | INFO: Blender create Mesh node 05_APEX_SPRINT-VisorSeal
+20:39:53 | INFO: Blender create Mesh node 05_APEX_SPRINT-Waist
+20:39:53 | INFO: Blender create Mesh node Cube.099
+20:39:53 | INFO: glTF import finished in 0.30s
+DRIVER_ROUNDTRIP_PASS [{"asset": "01_COMET_Driver.blend", "meshes": 48, "triangles": 15756, "bones": 16, "bounds_m": [1.0819995999336243, 0.4930001050233841, 2.162500157719478], "arm_pose_changes_mesh": true}, {"asset": "02_IRONCLAD_Driver.blend", "meshes": 48, "triangles": 15756, "bones": 16, "bounds_m": [1.0819995999336243, 0.4930001050233841, 2.162500157719478], "arm_pose_changes_mesh": true}, {"asset": "03_VESPER_Driver.blend", "meshes": 48, "triangles": 15756, "bones": 16, "bounds_m": [1.0819995999336243, 0.4930001050233841, 2.162500157719478], "arm_pose_changes_mesh": true}, {"asset": "04_NOMAD_Driver.blend", "meshes": 48, "triangles": 15756, "bones": 16, "bounds_m": [1.0819995999336243, 0.4930001050233841, 2.162500157719478], "arm_pose_changes_mesh": true}, {"asset": "05_APEX_SPRINT_Driver.blend", "meshes": 48, "triangles": 15756, "bones": 16, "bounds_m": [1.0819995999336243, 0.4930001050233841, 2.162500157719478], "arm_pose_changes_mesh": true}]
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

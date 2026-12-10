@@ -37,11 +37,7 @@ local os = {clock = function() return now end}
 local players = {}
 local Players = {PlayerRemoving = signal(), PlayerAdded = signal()}
 function Players:GetPlayers() return table.clone(players) end
-local Config = {
-    MAX_PLAYERS = 8, TOTAL_CHECKPOINTS = 5, TOTAL_LAPS = 3,
-    COUNTDOWN_SECONDS = 3, INTERMISSION_SECONDS = 10, MAX_RACE_SECONDS = 300,
-    RACE_STATES = {WAITING = 'Waiting', COUNTDOWN = 'Countdown', RACING = 'Racing', FINISHED = 'Finished'},
-}
+local Config = modules.Config
 modules.Config = Config
 local function node()
     return {WaitForChild = function(_, name) return name end}
@@ -50,7 +46,7 @@ local shared = node()
 function shared:SetAttribute() end
 local services = {
     Players = Players, RunService = {},
-    ReplicatedStorage = {WaitForChild = function() return shared end},
+    ReplicatedStorage = {FindFirstChild = function(_, name) return name == "RumbleRides" and shared or nil end, WaitForChild = function() return shared end},
     Workspace = {WaitForChild = function() return nil end, FindFirstChild = function() return nil end},
 }
 local game = {GetService = function(_, name) return services[name] end}

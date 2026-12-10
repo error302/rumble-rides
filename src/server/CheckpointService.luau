@@ -2,7 +2,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
 local Config = require(ApexCoastShared:WaitForChild("Config") :: any)
 
 local CheckpointService = {}
@@ -58,7 +58,7 @@ function CheckpointService.ResetAll(players: { Player })
     table.clear(playerProgress)
     local ok, world = pcall(function()
         local ws = game:GetService("Workspace") :: any
-        return ws and ws.FindFirstChild and (ws:FindFirstChild("ApexCoastWorld") or ws:FindFirstChild("ApexBayCircuit")) or nil
+        return ws and ws.FindFirstChild and (ws:FindFirstChild("RumbleRidesWorld") or ws:FindFirstChild("ApexCoastWorld") or ws:FindFirstChild("ApexBayCircuit")) or nil
     end)
     if ok and world then
         local cpAttr = world:GetAttribute("TotalCheckpoints")
@@ -69,6 +69,10 @@ function CheckpointService.ResetAll(players: { Player })
     for _, player in ipairs(players) do
         CheckpointService.ResetProgress(player)
     end
+end
+
+function CheckpointService.RemovePlayer(player: Player)
+    playerProgress[player] = nil
 end
 
 function CheckpointService.GetProgress(player: Player): PlayerProgress?

@@ -1,8 +1,8 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Shared = game:GetService("ReplicatedStorage"):FindFirstChild("ApexCoast") or game:GetService("ReplicatedStorage"):WaitForChild("RumbleRides")
+local Shared = game:GetService("ReplicatedStorage"):FindFirstChild("RumbleRides") or game:GetService("ReplicatedStorage"):WaitForChild("ApexCoast")
 local Visual = require(Shared:WaitForChild("ApexVisual"))
-local world = workspace:FindFirstChild("ApexCoastWorld") or workspace:WaitForChild("RumbleRidesWorld")
+local world = workspace:FindFirstChild("RumbleRidesWorld") or workspace:WaitForChild("ApexCoastWorld")
 local vehicles = world:WaitForChild("Vehicles")
 local attached = {}
 local function attach(car)

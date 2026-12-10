@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("RumbleRides")
+local RS = game:GetService("ReplicatedStorage")
+local Shared = RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
 local palette = require(Shared:WaitForChild("PaintPalette"))
 local Service = {}
 function Service.Init(remotes)

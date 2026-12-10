@@ -307,7 +307,7 @@ local function load()
 		{ "[01/04] SYNCHRONIZING REAL-TIME CIRCUIT TELEMETRY", function() return game:IsLoaded() end },
 		{ "[02/04] PREPARING STARTING GRID & PADDOCK SENSORS", function() return (workspace:FindFirstChild("ApexCoastWorld") or workspace:FindFirstChild("RumbleRidesWorld")) ~= nil end },
 		{ "[03/04] CONNECTING HIGH-SPEED TIMING TRANSPONDERS", function()
-			local s = RS:FindFirstChild("ApexCoast") or RS:FindFirstChild("RumbleRides")
+			local s = RS:FindFirstChild("RumbleRides") or RS:FindFirstChild("ApexCoast")
 			local remotes = s and s:FindFirstChild("Remotes")
 			return remotes and remotes:FindFirstChild("JoinRace") and remotes:FindFirstChild("JoinStatus")
 		end },

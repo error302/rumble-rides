@@ -10,7 +10,7 @@ local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-local ApexShared = ReplicatedStorage:FindFirstChild("ApexCoast") or ReplicatedStorage:WaitForChild("RumbleRides")
+local ApexShared = ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast")
 local Remotes = ApexShared:WaitForChild("Remotes") :: Folder
 
 local hitRemote = Remotes:FindFirstChild("RumbleHit") :: RemoteEvent?
@@ -77,7 +77,7 @@ local function findVehicle()
 	if not char then return end
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then return end
-	local world = Workspace:FindFirstChild("ApexCoastWorld") or Workspace:FindFirstChild("RumbleRidesWorld")
+	local world = Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
 	if not world then return end
 	local vehicles = world:FindFirstChild("Vehicles")
 	if not vehicles then return end

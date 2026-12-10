@@ -153,11 +153,59 @@ function Visual.Create()
 end
 return Visual
 ]=]},
+{section="shared", name="CareerRules", class="ModuleScript", source=[=[-- Pure progression transactions. The server chooses rewards and reads latest stored data.
+local Rules={EngineCosts={350,900,1800},MaxEngineLevel=3}
+local function integer(value,min,max)
+    return type(value)=="number" and value==value and value%1==0 and value>=min and value<=max
+end
+function Rules.profile(raw)
+    if raw==nil then return {Version=1,Credits=0,XP=0,Engine=0,Receipts={}} end
+    assert(type(raw)=="table" and raw.Version==1,"Unsupported career data")
+    assert(integer(raw.Credits,0,100000000) and integer(raw.XP,0,100000000),"Invalid career balance")
+    assert(integer(raw.Engine,0,3) and type(raw.Receipts)=="table","Invalid career upgrades")
+    local receipts={}
+    assert(#raw.Receipts<=64,"Invalid receipt history")
+    for _,receipt in ipairs(raw.Receipts) do
+        assert(type(receipt)=="string" and #receipt<=128,"Invalid receipt")
+        table.insert(receipts,receipt)
+    end
+    return {Version=1,Credits=raw.Credits,XP=raw.XP,Engine=raw.Engine,Receipts=receipts}
+end
+function Rules.reward(raw,id,rank)
+    local p=Rules.profile(raw)
+    assert(type(id)=="string" and #id>0 and #id<=128,"Invalid race receipt")
+    assert(integer(rank,1,12),"Invalid race rank")
+    if table.find(p.Receipts,id) then return p,0 end
+    local amount=200+(({150,100,50})[rank] or 0)
+    p.Credits=math.min(100000000,p.Credits+amount)
+    p.XP=math.min(100000000,p.XP+100)
+    table.insert(p.Receipts,id)
+    if #p.Receipts>64 then table.remove(p.Receipts,1) end
+    return p,amount
+end
+function Rules.buyEngine(raw,expectedLevel)
+    local p=Rules.profile(raw)
+    if not integer(expectedLevel,0,2) or p.Engine~=expectedLevel then return nil,"Upgrade changed. Refresh and try again." end
+    local cost=Rules.EngineCosts[p.Engine+1]
+    if p.Credits<cost then return nil,"Complete more races to earn credits." end
+    p.Credits-=cost;p.Engine+=1
+    return p,"Engine upgrade saved."
+end
+function Rules.tuning(base,level)
+    level=integer(level,0,3) and level or 0
+    local result=table.clone(base)
+    result.TopSpeed=base.TopSpeed*(1+level*.04)
+    result.Acceleration=base.Acceleration*(1+level*.08)
+    return result
+end
+return Rules
+]=]},
 {section="shared", name="Config", class="ModuleScript", source=[=[--!strict
 local Config = {}
 
 -- Race Parameters
-Config.MAX_PLAYERS = 12
+Config.MAX_PLAYERS = 8 -- Current vehicle spawner has eight grid slots.
+Config.TOTAL_CHECKPOINTS = 5 -- Replaced by the active course at race start.
 Config.TOTAL_LAPS = 3
 Config.COUNTDOWN_SECONDS = 3
 Config.INTERMISSION_SECONDS = 10
@@ -165,6 +213,8 @@ Config.MAX_RACE_SECONDS = 300
 
 -- Game States
 Config.RACE_STATES = {
+    WAITING = "Waiting",
+    FINISHED = "Finished",
     IDLE = "Idle",
     QUEUING = "Queuing",
     FORMING_GRID = "FormingGrid",
@@ -175,7 +225,48 @@ Config.RACE_STATES = {
     CLEANUP = "Cleanup"
 }
 
+-- Retain the established sound controller settings from the verified Studio build.
+Config.SOUNDS = {
+ ENGINE=112377512028166, BOOST=91059705176373, HIT=17017410020,
+ COUNTDOWN_BEEP=91520671139247, COUNTDOWN_GO=91520671139247,
+ PICKUP=6792280577, MUSIC=124004883855551, ROCKET_LAUNCH=91059705176373,
+ CHECKPOINT=6792280577, FINISH=6792280577,
+}
+Config.MUSIC_VOLUME=.3
+Config.SFX_VOLUME=.6
+Config.BOOST_DEFAULTS={DEFAULT_MULTIPLIER=1.6,DEFAULT_DURATION=1.4,COOLDOWN=2}
+Config.CRATE_RESPAWN_TIME=4
+Config.MAX_HELD_POWERUPS=1
 return table.freeze(Config)
+]=]},
+{section="shared", name="DrivingInput", class="ModuleScript", source=[=[-- Device-independent held-input state. Each key/finger owns its own contribution.
+local Input = {}
+Input.__index = Input
+function Input.new() return setmetatable({actions={}, axis=0},Input) end
+function Input:set(action,source,value)
+    local sources=self.actions[action]
+    if not sources then sources={};self.actions[action]=sources end
+    sources[source]=value>0 and math.clamp(value,0,1) or nil
+end
+function Input:release(source)
+    for _,sources in pairs(self.actions) do sources[source]=nil end
+end
+function Input:axisValue(value)
+    local magnitude=math.abs(value)
+    self.axis=magnitude<=.15 and 0 or math.sign(value)*math.clamp((magnitude-.15)/.85,0,1)
+end
+function Input:clear() table.clear(self.actions);self.axis=0 end
+function Input:strength(action)
+    local result=0
+    for _,value in pairs(self.actions[action] or {}) do result=math.max(result,value) end
+    return result
+end
+function Input:read()
+    local steering=self:strength("SteerLeft")-self:strength("SteerRight")
+    if steering==0 then steering=self.axis end
+    return self:strength("ThrottleForward")-self:strength("ThrottleBackward"),steering,self:strength("Drift")>0
+end
+return Input
 ]=]},
 {section="shared", name="PaintPalette", class="ModuleScript", source=[=[return {
     {Name="Ocean", Color=Color3.fromRGB(44,132,177)},
@@ -746,11 +837,112 @@ return {
     end
 }
 ]=]},
+{section="server", name="CareerService", class="ModuleScript", source=[=[-- Each transaction reads the latest stored profile; no cached profile is written back.
+local Players=game:GetService("Players")
+local DSS=game:GetService("DataStoreService")
+local RS=game:GetService("ReplicatedStorage")
+local RunService=game:GetService("RunService")
+local HttpService=game:GetService("HttpService")
+local Shared=RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
+local Rules=require(Shared:WaitForChild("CareerRules"))
+local store=DSS:GetDataStore(RunService:IsStudio() and "RumbleRidesCareer_Studio_v1" or "RumbleRidesCareer_v1")
+local session=HttpService:GenerateGUID(false)
+local Service={}
+local queues,ready,lastBuy={},{},{}
+local pending=0
+local function publish(player,p)
+    player:SetAttribute("Credits",p.Credits)
+    player:SetAttribute("EngineLevel",p.Engine)
+    player:SetAttribute("DriverLevel",1+math.floor(p.XP/500))
+    player:SetAttribute("LevelProgress",(p.XP%500)/500)
+end
+local function enqueue(player,work)
+    local queue=queues[player]
+    if queue then table.insert(queue,work);return end
+    queue={work};queues[player]=queue;pending+=1
+    task.spawn(function()
+        while #queue>0 do
+            local job=table.remove(queue,1)
+            local ok,err=pcall(job)
+            if not ok then
+                player:SetAttribute("CareerStatus","Saving unavailable. Rejoin to refresh your career.")
+                warn("[Career] Transaction unavailable: "..tostring(err))
+            end
+        end
+        queues[player]=nil;pending-=1
+        if player.Parent~=Players then ready[player]=nil;lastBuy[player]=nil end
+    end)
+end
+local function transaction(player,transform)
+    player:SetAttribute("CareerStatus","Saving…")
+    local result
+    local ok,err
+    for attempt=1,3 do
+        ok,err=pcall(function()
+            result=store:UpdateAsync("player:"..player.UserId,function(raw)
+                return transform(Rules.profile(raw))
+            end)
+        end)
+        if ok then break end
+        if attempt<3 then task.wait(attempt*2) end
+    end
+    if not ok then error(err) end
+    publish(player,Rules.profile(result))
+    return result
+end
+function Service.AwardFinish(player,roundId,rank)
+    -- Only called by RaceManager after ordered server checkpoint completion.
+    local receipt=session..":"..roundId
+    enqueue(player,function()
+        if not ready[player] then error("Career was not loaded; reward could not be saved") end
+        transaction(player,function(p) return (Rules.reward(p,receipt,rank)) end)
+        player:SetAttribute("CareerStatus","Race reward saved.")
+    end)
+end
+function Service.Init(remotes)
+    local buy=remotes:FindFirstChild("BuyEngineUpgrade") or Instance.new("RemoteEvent")
+    buy.Name="BuyEngineUpgrade";buy.Parent=remotes
+    local function load(player)
+        player:SetAttribute("CareerStatus","Loading career…")
+        enqueue(player,function()
+            local p=Rules.profile(store:GetAsync("player:"..player.UserId))
+            publish(player,p);ready[player]=true
+            player:SetAttribute("CareerStatus",RunService:IsStudio() and "Studio test career loaded." or "Career loaded.")
+        end)
+    end
+    Players.PlayerAdded:Connect(load)
+    for _,player in ipairs(Players:GetPlayers()) do load(player) end
+    Players.PlayerRemoving:Connect(function(player)
+        if not queues[player] then ready[player]=nil;lastBuy[player]=nil end
+    end)
+    buy.OnServerEvent:Connect(function(player,expectedLevel)
+        if type(expectedLevel)~="number" or expectedLevel%1~=0 or expectedLevel<0 or expectedLevel>2 then return end
+        if not ready[player] or player:GetAttribute("RaceReady")==true then return end
+        if lastBuy[player] and os.clock()-lastBuy[player]<1 then return end
+        lastBuy[player]=os.clock()
+        enqueue(player,function()
+            if player:GetAttribute("RaceReady")==true then return end
+            local message=""
+            transaction(player,function(p)
+                local nextProfile,reason=Rules.buyEngine(p,expectedLevel)
+                message=reason
+                return nextProfile or p
+            end)
+            player:SetAttribute("CareerStatus",message)
+        end)
+    end)
+    game:BindToClose(function()
+        local deadline=os.clock()+25
+        while pending>0 and os.clock()<deadline do task.wait(.1) end
+    end)
+end
+return Service
+]=]},
 {section="server", name="CheckpointService", class="ModuleScript", source=[=[--!strict
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
 local Config = require(ApexCoastShared:WaitForChild("Config") :: any)
 
 local CheckpointService = {}
@@ -806,7 +998,7 @@ function CheckpointService.ResetAll(players: { Player })
     table.clear(playerProgress)
     local ok, world = pcall(function()
         local ws = game:GetService("Workspace") :: any
-        return ws and ws.FindFirstChild and (ws:FindFirstChild("ApexCoastWorld") or ws:FindFirstChild("ApexBayCircuit")) or nil
+        return ws and ws.FindFirstChild and (ws:FindFirstChild("RumbleRidesWorld") or ws:FindFirstChild("ApexCoastWorld") or ws:FindFirstChild("ApexBayCircuit")) or nil
     end)
     if ok and world then
         local cpAttr = world:GetAttribute("TotalCheckpoints")
@@ -817,6 +1009,10 @@ function CheckpointService.ResetAll(players: { Player })
     for _, player in ipairs(players) do
         CheckpointService.ResetProgress(player)
     end
+end
+
+function CheckpointService.RemovePlayer(player: Player)
+    playerProgress[player] = nil
 end
 
 function CheckpointService.GetProgress(player: Player): PlayerProgress?
@@ -879,10 +1075,11 @@ local Lighting = game:GetService("Lighting")
 
 -- 🏎️ APEX COAST AUTOMATIC ENVIRONMENT & GRAPHICS INITIALIZATION
 -- 1. Suppress Roblox procedural 3D grass decoration (stops grass blades piercing road surfaces)
-Workspace.Terrain.Decoration = false
+-- Road underlay is authored as Ground by BuildWoodlandLandscape.
+-- Terrain decoration is an editor setting, not a runtime dependency.
 
 -- 2. Apply Premium Motorsport Lighting Stack & Atmospheric Stack (Sunset Golden Hour)
-Lighting.Technology = Enum.Technology.Future
+-- Configure the renderer in Studio; runtime scripts must not set it.
 Lighting.ClockTime = 16.7
 Lighting.Brightness = 2.4
 Lighting.ExposureCompensation = 0.08
@@ -928,29 +1125,39 @@ sunRays.Parent = Lighting
 
 -- Archived track copies must not collide with racers or act as extra spawn points.
 -- Preserve them outside Workspace for this server session.
-local world = Workspace:WaitForChild("ApexCoastWorld", 10)
+local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10))
 assert(world, "Build a Apex Coast track before starting the server")
 
--- Cleanse any track parts using Grass material to solid asphalt/smooth plastic
-for _, desc in ipairs(world:GetDescendants()) do
-    if desc:IsA("BasePart") and desc.Material == Enum.Material.Grass then
-        desc.Material = Enum.Material.SmoothPlastic
-        if desc.Name:find("Runoff") then
-            desc.Material = Enum.Material.Pebble
-            desc.Color = Color3.fromRGB(145, 138, 125)
-        else
-            desc.Color = Color3.fromRGB(45, 65, 48)
-        end
-    end
-end
-
+-- Preserve authored grass, runoff, and foliage materials; repair road underlay in edit mode.
 local archivedTracks = world:FindFirstChild("TrackSets")
 if archivedTracks then archivedTracks.Parent = ServerStorage end
 local existingVehicles = world:FindFirstChild("Vehicles")
 local displayPrototype = existingVehicles and existingVehicles:FindFirstChild("RR_Prototype01")
 if displayPrototype then displayPrototype.Parent = ServerStorage end
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
+-- Publish a compact full circuit outline so streaming cannot truncate the HUD map.
+local oldRoute = ApexCoastShared:FindFirstChild("CircuitRoute")
+if oldRoute then oldRoute:Destroy() end
+local route = Instance.new("Folder")
+route.Name = "CircuitRoute"
+route:SetAttribute("DisplayName", world:GetAttribute("TrackName") or world:GetAttribute("DisplayName") or "RUMBLE RIDES CIRCUIT")
+route:SetAttribute("LengthStuds",world:GetAttribute("RouteLengthStuds") or 0)
+local roads = {}
+local track = world:FindFirstChild("Track")
+if track then
+    for _,part in ipairs(track:GetChildren()) do
+        if part:IsA("BasePart") and part.Name:match("^Road_?%d+$") then table.insert(roads,part) end
+    end
+end
+table.sort(roads,function(a,b) return tonumber(a.Name:match("%d+")) < tonumber(b.Name:match("%d+")) end)
+local step = math.max(1,math.ceil(#roads/320))
+for i=1,#roads,step do
+    local point=Instance.new("Vector3Value")
+    point.Name=tostring(i); point.Value=roads[i].Position; point.Parent=route
+end
+route.Parent=ApexCoastShared
+
 local RemotesFolder = ApexCoastShared:FindFirstChild("Remotes") :: Folder?
 if not RemotesFolder then
     RemotesFolder = Instance.new("Folder")
@@ -980,6 +1187,8 @@ ensureRemote("RaceFinished")
 local worldEventRemote = ensureRemote("WorldEventChanged") :: RemoteEvent
 local joinRaceRemote = ensureRemote("JoinRace") :: RemoteEvent
 local joinStatusRemote = ensureRemote("JoinStatus") :: RemoteEvent
+local returnGarageRemote = ensureRemote("ReturnToGarage") :: RemoteEvent
+local returnGarageStatus = ensureRemote("ReturnToGarageStatus") :: RemoteEvent
 
 -- Universal Service Loader (supports both Rojo and MasterInstaller hierarchies)
 local function getService(name: string): any
@@ -1009,6 +1218,8 @@ local VoiceChatManager = getService("VoiceChatManager")
 -- Initialize core multiplayer services
 VehicleSpawnerService.Init()
 getService("PaintService").Init(RemotesFolder)
+local CareerService=getService("CareerService")
+CareerService.Init(RemotesFolder)
 RaceManager.Init(RemotesFolder, function(state, racers, roundId)
     if state == Config.RACE_STATES.COUNTDOWN then
         VehicleSpawnerService.ResetGrid(racers)
@@ -1016,7 +1227,7 @@ RaceManager.Init(RemotesFolder, function(state, racers, roundId)
     elseif state == Config.RACE_STATES.RACING or state == Config.RACE_STATES.WAITING then
         VehicleSpawnerService.SetVehiclesFrozen(false)
     end
-end)
+end, CareerService.AwardFinish)
 VoiceChatManager.Init()
 
 -- Multiplayer vehicle spawning & seat assignment for all joining racers
@@ -1039,17 +1250,36 @@ local joining: { [Player]: boolean } = {}
 joinRaceRemote.OnServerEvent:Connect(function(player)
     if joining[player] then return end
     if player:GetAttribute("RaceReady") then joinStatusRemote:FireClient(player, true); return end
+    local state=RaceManager.GetState()
+    if state~=Config.RACE_STATES.WAITING and state~=Config.RACE_STATES.FINISHED then
+        joinStatusRemote:FireClient(player,false,"A race is in progress. Join when the session finishes.")
+        return
+    end
     joining[player] = true
     local ok, car = pcall(VehicleSpawnerService.SpawnVehicleForPlayer, player, player.Character)
     joining[player] = nil
     if player.Parent ~= Players then return end
     if ok and car then
+        local stateAfterSpawn=RaceManager.GetState()
+        if stateAfterSpawn~=Config.RACE_STATES.WAITING and stateAfterSpawn~=Config.RACE_STATES.FINISHED then
+            VehicleSpawnerService.ReturnToPaddock(player)
+            joinStatusRemote:FireClient(player,false,"The grid closed while your car was preparing. Join the next session.")
+            return
+        end
         player:SetAttribute("RaceReady", true)
         joinStatusRemote:FireClient(player, true)
+        if RaceManager.GetState()==Config.RACE_STATES.FINISHED then task.spawn(RaceManager.StartCountdown) end
     else
         joinStatusRemote:FireClient(player, false, "Your car is not ready yet. Please try again.")
         if not ok then warn("[Apex Coast] Join failed: " .. tostring(car)) end
     end
+end)
+returnGarageRemote.OnServerEvent:Connect(function(player)
+    if joining[player] then returnGarageStatus:FireClient(player,false,"Your car is still preparing. Try again shortly.");return end
+    player:SetAttribute("RaceReady",false)
+    local result=RaceManager.Withdraw(player)
+    VehicleSpawnerService.ReturnToPaddock(player)
+    returnGarageStatus:FireClient(player,true,result)
 end)
 Players.PlayerRemoving:Connect(function(player) joining[player] = nil end)
 
@@ -1067,7 +1297,8 @@ end)
 print("🏁 [Apex Coast Server]: Motorsport engine initialized")
 ]=]},
 {section="server", name="PaintService", class="ModuleScript", source=[=[local Players = game:GetService("Players")
-local Shared = game:GetService("ReplicatedStorage"):WaitForChild("RumbleRides")
+local RS = game:GetService("ReplicatedStorage")
+local Shared = RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
 local palette = require(Shared:WaitForChild("PaintPalette"))
 local Service = {}
 function Service.Init(remotes)
@@ -1103,7 +1334,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local ApexCoastShared = ReplicatedStorage:WaitForChild("ApexCoast")
+local ApexCoastShared = (ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast"))
 local Config = require(ApexCoastShared:WaitForChild("Config") :: any)
 local CheckpointService = require(script.Parent:WaitForChild("CheckpointService") :: any)
 
@@ -1115,7 +1346,7 @@ local remotes: { [string]: RemoteEvent } = {}
 local roundId = 0
 local stateListener: ((string, { Player }, number) -> ())? = nil
 
-function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Player }, number) -> ())?)
+function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Player }, number) -> ())?, onFinished: any)
     stateListener = onStateChanged
     ApexCoastShared:SetAttribute("RaceState", currentState)
     remotes.StateChanged = remotesFolder:WaitForChild("RaceStateChanged") :: RemoteEvent
@@ -1127,15 +1358,18 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
         function(player: Player, newLap: number)
             remotes.ProgressUpdated:FireClient(player, {
                 Lap = newLap,
-                TotalLaps = Config.TOTAL_LAPS
+                TotalLaps = Config.TOTAL_LAPS,
+                BestLap = CheckpointService.GetProgress(player).BestLapTime
             })
         end,
         function(player: Player, rank: number, totalTime: number)
+            if onFinished then onFinished(player,roundId,rank) end
             remotes.RaceFinished:FireAllClients({
                 Winner = player.DisplayName,
                 UserId = player.UserId,
                 Rank = rank,
-                Time = totalTime
+                Time = totalTime,
+                BestLap = CheckpointService.GetProgress(player).BestLapTime
             })
             -- Check if all finished
             RaceManager.CheckRaceCompletion()
@@ -1144,7 +1378,7 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
 
     -- Hook up checkpoints in workspace
     task.spawn(function()
-        local world = Workspace:WaitForChild("ApexCoastWorld", 10)
+        local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10))
         if world then
             local checkpointsFolder = world:WaitForChild("Checkpoints", 10) :: Folder?
             if checkpointsFolder then
@@ -1171,14 +1405,7 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
     end)
 
     Players.PlayerRemoving:Connect(function(player)
-        local index = table.find(activeRacers, player)
-        if index then table.remove(activeRacers, index) end
-        if #activeRacers == 0 then
-            roundId += 1 -- Invalidate countdown, timeout, and restart callbacks.
-            RaceManager.SetState(Config.RACE_STATES.WAITING)
-        else
-            RaceManager.CheckRaceCompletion()
-        end
+        RaceManager.Withdraw(player)
     end)
 
     -- Periodic live leaderboard loop
@@ -1190,6 +1417,23 @@ function RaceManager.Init(remotesFolder: Folder, onStateChanged: ((string, { Pla
             end
         end
     end)
+end
+
+function RaceManager.Withdraw(player: Player)
+    local progress=CheckpointService.GetProgress(player)
+    local result=progress and progress.Finished and {
+        Rank=progress.FinishPosition, Time=progress.TotalRaceTime, BestLap=progress.BestLapTime,
+    } or nil
+    local index=table.find(activeRacers,player)
+    if index then table.remove(activeRacers,index) end
+    CheckpointService.RemovePlayer(player)
+    if #activeRacers==0 then
+        roundId+=1 -- Cancel the old countdown and timeout, including a mid-countdown withdrawal.
+        RaceManager.SetState(Config.RACE_STATES.WAITING)
+    else
+        RaceManager.CheckRaceCompletion()
+    end
+    return result
 end
 
 function RaceManager.SetState(newState: string)
@@ -1287,10 +1531,18 @@ function RaceManager.UpdateStandings()
         return a.Score > b.Score
     end)
 
+    local rows = {}
+    for rank, entry in ipairs(standings) do
+        table.insert(rows, {Rank = rank, UserId = entry.Player.UserId,
+            Name = entry.Player.DisplayName, Finished = entry.Finished})
+    end
     for rank, entry in ipairs(standings) do
         remotes.ProgressUpdated:FireClient(entry.Player, {
             Rank = rank,
             TotalRacers = #standings,
+            Standings = rows,
+            Elapsed = CheckpointService.GetProgress(entry.Player).TotalRaceTime or (os.clock() - CheckpointService.GetProgress(entry.Player).RaceStartTick),
+            BestLap = CheckpointService.GetProgress(entry.Player).BestLapTime,
             Lap = CheckpointService.GetProgress(entry.Player).CurrentLap,
             TotalLaps = Config.TOTAL_LAPS
         })
@@ -1317,12 +1569,8 @@ function RaceManager.EndRace()
     if currentState ~= Config.RACE_STATES.RACING then return end
     RaceManager.UpdateStandings()
     RaceManager.SetState(Config.RACE_STATES.FINISHED)
-    local thisRound = roundId
-    task.delay(Config.INTERMISSION_SECONDS, function()
-        if thisRound == roundId and currentState == Config.RACE_STATES.FINISHED then
-            RaceManager.StartCountdown()
-        end
-    end)
+    -- Results remain available until players explicitly choose another race.
+    for _,player in ipairs(activeRacers) do player:SetAttribute("RaceReady",false) end
 end
 
 return RaceManager
@@ -1610,7 +1858,7 @@ local spawning: { [Player]: Model } = {}
 local restoreAppearance: { [Player]: () -> () } = {}
 
 local function getOrCreateWorldFolder(name: string): Folder
-    local world = Workspace:WaitForChild("ApexCoastWorld", 10) :: Folder
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:WaitForChild("ApexCoastWorld", 10)) :: Folder
     assert(world, "ApexCoastWorld missing; build a track before playing")
     local folder = world:FindFirstChild(name)
     if not folder then
@@ -1636,7 +1884,7 @@ local function getAvailableSlot(player: Player): number?
 end
 
 local function gridCFrame(slotNum: number): CFrame
-    local world = Workspace:FindFirstChild("ApexCoastWorld")
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld"))
     local points = world and world:FindFirstChild("SpawnPoints")
     local point = points and points:FindFirstChild("GridSlot_" .. slotNum)
     if point and point:IsA("BasePart") then return point.CFrame * CFrame.new(0, 3.2, 0) end
@@ -1674,7 +1922,7 @@ local function spawnVehicle(player: Player, expectedCharacter: Model?): Model?
     -- Remove existing car if any
     VehicleSpawnerService.DespawnVehicle(player)
 
-    local world = Workspace:FindFirstChild("ApexCoastWorld")
+    local world = (Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld"))
     if not world then return nil end
 
     local vehiclesFolder = getOrCreateWorldFolder("Vehicles")
@@ -1858,6 +2106,17 @@ function VehicleSpawnerService.DespawnVehicle(player: Player)
     playerVehicles[player] = nil
 end
 
+function VehicleSpawnerService.ReturnToPaddock(player: Player)
+    spawning[player]=nil
+    VehicleSpawnerService.DespawnVehicle(player)
+    for slot,occupant in pairs(gridSlots) do if occupant==player then gridSlots[slot]=nil end end
+    local world=Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
+    local spawn=world and world:FindFirstChild("PaddockSpawn")
+    if player.Character and spawn and spawn:IsA("BasePart") then
+        player.Character:PivotTo(spawn.CFrame*CFrame.new(0,4,0))
+    end
+end
+
 function VehicleSpawnerService.GetVehicle(player: Player): Model?
     return playerVehicles[player]
 end
@@ -1945,9 +2204,9 @@ return VoiceChatManager
 ]=]},
 {section="client", name="ApexVehicles", class="LocalScript", source=[=[local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Shared = game:GetService("ReplicatedStorage"):FindFirstChild("ApexCoast") or game:GetService("ReplicatedStorage"):WaitForChild("RumbleRides")
+local Shared = game:GetService("ReplicatedStorage"):FindFirstChild("RumbleRides") or game:GetService("ReplicatedStorage"):WaitForChild("ApexCoast")
 local Visual = require(Shared:WaitForChild("ApexVisual"))
-local world = workspace:FindFirstChild("ApexCoastWorld") or workspace:WaitForChild("RumbleRidesWorld")
+local world = workspace:FindFirstChild("RumbleRidesWorld") or workspace:WaitForChild("ApexCoastWorld")
 local vehicles = world:WaitForChild("Vehicles")
 local attached = {}
 local function attach(car)
@@ -2021,7 +2280,7 @@ local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
 
-local ApexShared = ReplicatedStorage:FindFirstChild("ApexCoast") or ReplicatedStorage:WaitForChild("RumbleRides")
+local ApexShared = ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast")
 local Remotes = ApexShared:WaitForChild("Remotes") :: Folder
 
 local hitRemote = Remotes:FindFirstChild("RumbleHit") :: RemoteEvent?
@@ -2088,7 +2347,7 @@ local function findVehicle()
 	if not char then return end
 	local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then return end
-	local world = Workspace:FindFirstChild("ApexCoastWorld") or Workspace:FindFirstChild("RumbleRidesWorld")
+	local world = Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
 	if not world then return end
 	local vehicles = world:FindFirstChild("Vehicles")
 	if not vehicles then return end
@@ -2438,9 +2697,11 @@ local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
 local UIS = game:GetService("UserInputService")
 
-local Theme = require(RS.ApexCoast.ApexTheme)
-local TrackDefs = require(RS.ApexCoast.TrackDefinitions)
-local WorldRegions = require(RS.ApexCoast.WorldRegions)
+local Shared = RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
+local Theme = require(Shared:WaitForChild("ApexTheme"))
+local TrackDefs = require(Shared:WaitForChild("TrackDefinitions"))
+local WorldRegions = require(Shared:WaitForChild("WorldRegions"))
+local CareerRules = require(Shared:WaitForChild("CareerRules"))
 
 local player = Players.LocalPlayer
 player:SetAttribute("FrontendOpen", true)
@@ -2454,7 +2715,7 @@ task.spawn(function()
     local controls = require(module):GetControls()
     local function refresh()
         if player:GetAttribute("FrontendOpen") == false then
-            controls:Enable()
+            controls:Disable() -- VehicleController owns driving input.
         else
             controls:Disable()
         end
@@ -2467,6 +2728,7 @@ local gui = Instance.new("ScreenGui")
 gui.Name, gui.ResetOnSpawn, gui.IgnoreGuiInset = "ApexMainMenu", false, true
 gui.DisplayOrder = 50
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local shade = Instance.new("Frame")
@@ -2496,6 +2758,7 @@ local scale = Theme.MakeScale(canvas)
 
 local function create(class, parent, props)
     local object = Instance.new(class)
+    if object:IsA("GuiObject") and parent:IsA("GuiObject") then object.ZIndex=parent.ZIndex+1 end
     for key, value in pairs(props) do
         object[key] = value
     end
@@ -2530,7 +2793,7 @@ end
 
 -- Top rail (Ref Board 1: Brand, Currency Wallets, Driver Level & XP, Season Status).
 local topLine = rule(canvas, "TopRule", Theme.ContentInset, 56, canvasW - Theme.ContentInset * 2)
-local brand = label(canvas, "Brand", "APEX COAST", Theme.ContentInset, 20, 320, 32, Theme.Brand, 28, Theme.TextPrimary)
+local brand = label(canvas, "Brand", "RUMBLE RIDES", Theme.ContentInset, 20, 320, 32, Theme.Brand, 28, Theme.TextPrimary)
 
 -- Driver Profile Badge (MoeKenya Level 12)
 local profileBadge = create("Frame", canvas, {
@@ -2552,7 +2815,7 @@ local avatarImg = create("ImageLabel", profileBadge, {
 })
 Theme.MakeCorner(avatarImg, 4)
 local playerName = label(profileBadge, "Name", player.DisplayName or "Driver", 40, 4, 130, 16, Theme.Brand, 13, Theme.TextPrimary)
-local playerLevel = label(profileBadge, "Level", "LVL 12", 180, 4, 70, 16, Theme.Code, 12, Theme.Primary)
+local playerLevel = label(profileBadge, "Level", "LVL --", 180, 4, 70, 16, Theme.Code, 12, Theme.Primary)
 playerLevel.TextXAlignment = Enum.TextXAlignment.Right
 local xpTrack = create("Frame", profileBadge, {
     Name = "XPTrack",
@@ -2564,7 +2827,7 @@ local xpTrack = create("Frame", profileBadge, {
 Theme.MakeCorner(xpTrack, 3)
 local xpFill = create("Frame", xpTrack, {
     Name = "XPFill",
-    Size = UDim2.fromScale(0.68, 1),
+    Size = UDim2.fromScale(0, 1),
     BackgroundColor3 = Theme.Primary,
     BorderSizePixel = 0
 })
@@ -2573,9 +2836,9 @@ Theme.MakeCorner(xpFill, 3)
 -- Dual Wallets: Credits & Style Tokens + Add shortcut
 local walletW = 420
 local walletX = canvasW - Theme.ContentInset - walletW
-local credits = label(canvas, "Credits", "🪙 12,450 CR", walletX, 18, 180, 24, Theme.Code, 18, Theme.Primary)
+local credits = label(canvas, "Credits", "CR --", walletX, 18, 180, 24, Theme.Code, 18, Theme.Primary)
 credits.TextXAlignment = Enum.TextXAlignment.Right
-local gems = label(canvas, "Gems", "💎 320 ST", walletX + 195, 18, 160, 24, Theme.Code, 18, Theme.Secondary)
+local gems = label(canvas, "Gems", "ST --", walletX + 195, 18, 160, 24, Theme.Code, 18, Theme.Secondary)
 gems.TextXAlignment = Enum.TextXAlignment.Right
 
 local addGemsBtn = create("TextButton", canvas, {
@@ -2590,25 +2853,39 @@ local addGemsBtn = create("TextButton", canvas, {
     BorderSizePixel = 0,
     AutoButtonColor = false
 })
+addGemsBtn.Visible = false -- Enable when a real purchase flow exists.
 Theme.MakeCorner(addGemsBtn, 6)
 Theme.MakeStroke(addGemsBtn, Theme.Secondary, 1, Enum.ApplyStrokeMode.Border)
 
-local carInfo = label(canvas, "CarInfo", "ACTIVE CAR: KISIWA K1  ·  FWD  ·  208 HP  ·  1,240 KG", Theme.ContentInset, 64, 720, 18, Theme.Label, 12, Theme.TextMuted)
+local carInfo = label(canvas, "CarInfo", "APEX COUPE  ·  DEVELOPMENT BUILD", Theme.ContentInset, 64, 720, 18, Theme.Label, 12, Theme.TextMuted)
 local status = label(canvas, "Status", "KISIWA COAST: OPEN FOR ROAM & RACING", canvasW - Theme.ContentInset - 420, 64, 420, 18, Theme.Label, 12, Theme.Secondary)
 status.TextXAlignment = Enum.TextXAlignment.Right
 
+local function refreshProfile()
+    local balance=player:GetAttribute("Credits")
+    local tokens=player:GetAttribute("StyleTokens")
+    local level=player:GetAttribute("DriverLevel")
+    credits.Text=typeof(balance)=="number" and string.format("CR %d",balance) or "CR --"
+    gems.Text=typeof(tokens)=="number" and string.format("ST %d",tokens) or "ST --"
+    playerLevel.Text=typeof(level)=="number" and string.format("LVL %d",level) or "LVL --"
+    xpFill.Size=UDim2.fromScale(math.clamp(player:GetAttribute("LevelProgress") or 0,0,1),1)
+end
+for _,attribute in ipairs({"Credits","StyleTokens","DriverLevel","LevelProgress"}) do
+    player:GetAttributeChangedSignal(attribute):Connect(refreshProfile)
+end
+refreshProfile()
 -- Headline.
-local title1 = label(canvas, "LogoApex", "APEX", Theme.ContentInset - 4, 160, 1100, 118, Theme.Display, Theme.DisplaySize, Theme.TextPrimary)
-local title2 = label(canvas, "LogoCoast", "COAST", Theme.ContentInset - 4, 282, 1100, 118, Theme.Display, Theme.DisplaySize, Theme.Primary)
+local title1 = label(canvas, "LogoApex", "RUMBLE", Theme.ContentInset - 4, 160, 1100, 118, Theme.Display, Theme.DisplaySize, Theme.TextPrimary)
+local title2 = label(canvas, "LogoCoast", "RIDES", Theme.ContentInset - 4, 282, 1100, 118, Theme.Display, Theme.DisplaySize, Theme.Primary)
 title1.Rotation, title2.Rotation = -2, -2
 local kicker = label(canvas, "Kicker", "DRIVE · EXPLORE · CUSTOMIZE · RACE · BE LEGENDARY", Theme.ContentInset, 442, 850, 26, Theme.Heading, 22, Theme.Primary)
-local description = label(canvas, "Description", "Seamless open-world motorsport. Cruise the coast or dominate the circuit.", Theme.ContentInset, 474, 750, 24, Theme.Body, Theme.BodySize, Theme.TextMuted)
+local description = label(canvas, "Description", "Find your line. Build your pace. Make the next lap count.", Theme.ContentInset, 474, 750, 24, Theme.Body, Theme.BodySize, Theme.TextMuted)
 
 -- Version, footer, and season workout — referenced by layout reflow.
 local versionTag = label(canvas, "VersionTag", "EARLY ACCESS  ·  v0.2", canvasW - Theme.ContentInset - 260, canvasH - 32, 260, 16, Theme.Code, 11, Theme.TextFaint)
 versionTag.TextXAlignment = Enum.TextXAlignment.Right
 local footer = label(canvas, "Footer", "© 2026 APEX COAST  ·  ALL ORIGINAL CONTENT", Theme.ContentInset, canvasH - 32, 500, 16, Theme.Code, 11, Theme.TextFaint)
-local workout = label(canvas, "SeasonWorkout", "SEASON 1: KISIWA OPEN", canvasW - Theme.ContentInset - 420, 44, 420, 16, Theme.Label, 11, Theme.Secondary)
+local workout = label(canvas, "SeasonWorkout", "CIRCUIT DEVELOPMENT BUILD", canvasW - Theme.ContentInset - 420, 44, 420, 16, Theme.Label, 11, Theme.Secondary)
 workout.TextXAlignment = Enum.TextXAlignment.Right
 
 -- Numbered GT-style rail.
@@ -2635,7 +2912,7 @@ local function menuRow(index: number, text: string, x: number, y: number, w: num
     return back, stroke
 end
 
-local play, playStroke = menuRow(1, "PLAY  ·  OPEN WORLD", Theme.ContentInset, railY, railW, true)
+local play, playStroke = menuRow(1, "RACE  ·  JOIN GRID", Theme.ContentInset, railY, railW, true)
 local garage, garageStroke = menuRow(2, "GARAGE  ·  CUSTOMIZE", Theme.ContentInset, railY + railH + railGap, railW, false)
 local worldNav, worldNavStroke = menuRow(3, "WORLD  ·  EXPLORE", Theme.ContentInset, railY + (railH + railGap) * 2, railW, false)
 local races, racesStroke = menuRow(4, "RACES  ·  CIRCUITS", Theme.ContentInset, railY + (railH + railGap) * 3, railW, false)
@@ -2662,6 +2939,19 @@ local cardTitle = label(card, "TrackTitle", string.upper(defTrack.Name), 28, 42,
 local cardInfo = label(card, "TrackInfo", string.format("%0.1f km  •  %d Turns  •  %d DRS Zones  •  %s", defTrack.DistanceKm, defTrack.Turns, defTrack.DrsZones, defTrack.Region), 28, 92, 420, 20, Theme.Label, 14, Theme.TextMuted)
 local cardDesc = label(card, "TrackDesc", defTrack.Description, 28, 114, 420, 28, Theme.Body, 12, Theme.TextFaint)
 cardDesc.TextWrapped = true
+local function updateActiveCircuit()
+    local route=Shared:FindFirstChild("CircuitRoute")
+    if not route then return end
+    cardTag.Text="ACTIVE CIRCUIT"
+    cardTitle.Text=string.upper(route:GetAttribute("DisplayName") or "RUMBLE RIDES CIRCUIT")
+    local length=route:GetAttribute("LengthStuds") or 0
+    local laps=require(Shared:WaitForChild("Config")).TOTAL_LAPS
+    cardInfo.Text=length>0 and string.format("%.2f km  •  %d laps",length*.28/1000,laps) or string.format("%d laps",laps)
+    cardDesc.Text="Race the course currently loaded in this server."
+end
+Shared.ChildAdded:Connect(function(child) if child.Name=="CircuitRoute" then task.defer(updateActiveCircuit) end end)
+updateActiveCircuit()
+
 
 local rack = create("Frame", canvas, {
     Name = "CarRack",
@@ -2674,8 +2964,8 @@ local rack = create("Frame", canvas, {
 Theme.MakeCorner(rack, 10)
 create("Frame", rack, {Position = UDim2.fromOffset(0, 24), Size = UDim2.fromOffset(4, 80), BackgroundColor3 = Theme.Secondary, BorderSizePixel = 0})
 local rackTag = label(rack, "RackTag", "YOUR RIDE", 28, 16, 420, 20, Theme.Label, Theme.LabelSize, Theme.Secondary)
-local rackTitle = label(rack, "RackTitle", "KISIWA K1", 28, 44, 420, 44, Theme.Heading, Theme.HeadingBig, Theme.TextPrimary)
-local rackInfo = label(rack, "RackInfo", "Light FWD hatchback  •  Beginner friendly", 28, 100, 420, 22, Theme.Label, Theme.LabelSize, Theme.TextMuted)
+local rackTitle = label(rack, "RackTitle", "APEX COUPE", 28, 44, 420, 44, Theme.Heading, Theme.HeadingBig, Theme.TextPrimary)
+local rackInfo = label(rack, "RackInfo", "Original coupe  •  Session paint customization", 28, 100, 420, 22, Theme.Label, Theme.LabelSize, Theme.TextMuted)
 
 -- Modal scrim shared by the controls/settings dialog and the garage.
 local scrim = create("TextButton", gui, {
@@ -2691,9 +2981,17 @@ local scrim = create("TextButton", gui, {
 })
 
 -- Garage: GT7-style livery editor with palette, history, favourites, actions.
-local Palette = require(RS.RumbleRides.PaintPalette)
-local selectPaintRemote = RS.RumbleRides.Remotes:WaitForChild("SelectPaint") :: RemoteEvent
+local Palette = require(Shared:WaitForChild("PaintPalette"))
+local selectPaintRemote = Shared:WaitForChild("Remotes"):WaitForChild("SelectPaint") :: RemoteEvent
 
+local paintRequestVersion=0
+local function requestPaint(index)
+    paintRequestVersion+=1
+    local version=paintRequestVersion
+    task.delay(.18,function()
+        if version==paintRequestVersion then selectPaintRemote:FireServer(index) end
+    end)
+end
 local garagePanel = create("Frame", canvas, {
     Name = "Garage",
     Visible = false,
@@ -2725,7 +3023,7 @@ local rightCol = create("Frame", garagePanel, {
 
 local curPanel = create("Frame", leftCol, {Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(600, 84), BackgroundColor3 = Theme.SurfaceAlt, BorderSizePixel = 0})
 Theme.MakeCorner(curPanel, 8)
-label(curPanel, "Tag", "CURRENT COLOUR", 18, 10, 220, 16, Theme.Label, 12, Theme.TextMuted)
+label(curPanel, "Tag", "SELECTED COLOUR", 18, 10, 220, 16, Theme.Label, 12, Theme.TextMuted)
 local curSwatch = create("Frame", curPanel, {Position = UDim2.fromOffset(18, 30), Size = UDim2.fromOffset(40, 40), BackgroundColor3 = Palette[1].Color, BorderSizePixel = 0})
 Theme.MakeCorner(curSwatch, 6)
 Theme.MakeStroke(curSwatch, Theme.Line, 1, Enum.ApplyStrokeMode.Border)
@@ -2752,6 +3050,25 @@ create("UIGradient", previewChip, {Rotation = 90, Transparency = NumberSequence.
 local paintChipName = label(previewChip, "PaintNameChip", "", 16, 120, 356, 28, Theme.Heading, 24, Theme.TextPrimary)
 label(previewPanel, "PreviewCaption", "Your ride will roll out wearing this colour.", 20, 232, 468, 20, Theme.Label, 15, Theme.TextMuted)
 local paintID = label(previewPanel, "PaintID", "PALETTE ID: 01", 20, 260, 468, 20, Theme.Code, 16, Theme.Secondary)
+
+local upgradeButton=create("TextButton",rightCol,{Name="EngineUpgrade",Position=UDim2.fromOffset(0,370),Size=UDim2.fromOffset(508,44),BackgroundColor3=Theme.SurfaceAlt,TextColor3=Theme.TextPrimary,Font=Theme.Heading,TextSize=18,Text="LOADING CAREER",Selectable=true,BorderSizePixel=0})
+Theme.MakeCorner(upgradeButton,8)
+local careerStatus=label(rightCol,"CareerStatus","",0,418,508,24,Theme.Label,12,Theme.TextMuted)
+careerStatus.TextWrapped=true
+local function refreshCareer()
+    local level=player:GetAttribute("EngineLevel")
+    local balance=player:GetAttribute("Credits")
+    local cost=typeof(level)=="number" and CareerRules.EngineCosts[level+1]
+    upgradeButton.Text=cost and string.format("ENGINE %d → %d   •   CR %d   /   WALLET %d",level,level+1,cost,balance or 0) or (level==3 and "ENGINE 3 / 3 • FULLY UPGRADED" or "CAREER UNAVAILABLE")
+    upgradeButton.Active=cost~=nil
+    careerStatus.Text=player:GetAttribute("CareerStatus") or "Loading career…"
+end
+for _,attribute in ipairs({"EngineLevel","Credits","CareerStatus"}) do player:GetAttributeChangedSignal(attribute):Connect(refreshCareer) end
+upgradeButton.Activated:Connect(function()
+    local remote=Shared:WaitForChild("Remotes"):FindFirstChild("BuyEngineUpgrade")
+    if remote then remote:FireServer(player:GetAttribute("EngineLevel")) end
+end)
+refreshCareer()
 
 -- Action row (GT7 livery editor bottom bar)
 local actionsY = 540
@@ -2809,7 +3126,7 @@ renderMiniRow = function(wrap, list, isHistory)
         Theme.MakeCorner(cell, 6)
         Theme.MakeStroke(cell, shown == 1 and Theme.Primary or Theme.Line, 1, Enum.ApplyStrokeMode.Border)
         cell.Activated:Connect(function()
-            selectPaintRemote:FireServer(idx)
+            requestPaint(idx)
             setGarageColour(idx, true)
         end)
     end
@@ -2844,12 +3161,13 @@ function setGarageColour(index, pushHistory)
         while #paintHistory > 8 do table.remove(paintHistory) end
         renderMiniRow(historyWrap, paintHistory, true)
     end
-    player:SetAttribute("CarPaintIndex", index)
+    -- Selected preview is local; only the server owns confirmed paint attributes.
     favBtn.Text = favourites[index] and "★ FAVOURITED" or "★ FAVOURITE"
-    carInfo.Text = "CAR 03  ·  THE BOULDER MOBILE  ·  " .. string.upper(p.Name) .. "  ·  FR  ·  225 HP"
+    carInfo.Text = "APEX COUPE  ·  SELECTED PAINT: " .. string.upper(p.Name)
 end
 
 local function refreshGarageGrid()
+    if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gridWrap) then GuiService.SelectedObject=nil end
     for _, child in ipairs(gridWrap:GetChildren()) do child:Destroy() end
     for i, p in ipairs(Palette) do
         local cx, cy = ((i - 1) % 4) * 146, math.floor((i - 1) / 4) * 66
@@ -2867,9 +3185,10 @@ local function refreshGarageGrid()
         local s = Theme.MakeStroke(cell, Theme.Surface, 2, Enum.ApplyStrokeMode.Border)
         s.Transparency = (i == selectedIndex) and 0 or 1
         cell.Activated:Connect(function()
-            selectPaintRemote:FireServer(i)
+            requestPaint(i)
             setGarageColour(i, true)
             refreshGarageGrid()
+            if UIS.GamepadEnabled then GuiService.SelectedObject=gridWrap:FindFirstChild("Swatch"..i) end
         end)
         cell.MouseEnter:Connect(function()
             TweenService:Create(s, TweenInfo.new(0.1), {Transparency = 0, Color = Theme.TextMuted}):Play()
@@ -2881,7 +3200,7 @@ local function refreshGarageGrid()
 end
 
 selectBtn.Activated:Connect(function()
-    selectPaintRemote:FireServer(selectedIndex)
+    requestPaint(selectedIndex)
 end)
 favBtn.Activated:Connect(function()
     favourites[selectedIndex] = not favourites[selectedIndex] or nil
@@ -2890,11 +3209,12 @@ favBtn.Activated:Connect(function()
 end)
 resetBtn.Activated:Connect(function()
     selectedIndex = originalIndex
-    selectPaintRemote:FireServer(originalIndex)
+    requestPaint(originalIndex)
     setGarageColour(originalIndex, true)
 end)
 okBtn.Activated:Connect(function()
     garagePanel.Visible, scrim.Visible = false, false
+    GuiService.SelectedObject = garage
 end)
 
 local function openGarage()
@@ -2908,11 +3228,12 @@ end
 
 garage.Activated:Connect(openGarage)
 
-local footer = label(canvas, "Footer", "Stay on track. Grab a rocket. Chase the lead.", Theme.ContentInset, canvasH - 40, 900, 22, Theme.Body, Theme.LabelSize, Theme.TextMuted)
+local drivingFooter = label(canvas, "DrivingFooter", "Find your line. Chase the lead.", Theme.ContentInset, canvasH - 40, 900, 22, Theme.Body, Theme.LabelSize, Theme.TextMuted)
 
 -- Shared dialog (controls / settings).
 local modal = create("Frame", canvas, {
     Name = "Dialog",
+    ZIndex = 20,
     Visible = false,
     Position = UDim2.fromOffset(360, 200),
     Size = UDim2.fromOffset(720, 480),
@@ -2969,6 +3290,18 @@ local flash = create("TextButton", modal, {
 Theme.MakeCorner(flash, 8)
 local flashStroke = Theme.MakeStroke(flash, Theme.Line, 1, Enum.ApplyStrokeMode.Border)
 
+local function fitDialogBody()
+    local options=motion.Visible
+    local y=options and 240 or 88
+    modalBody.Position=UDim2.fromOffset(24,y)
+    modalBody.Size=UDim2.fromOffset(modal.Size.X.Offset-48,math.max(48,modal.Size.Y.Offset-y-80))
+end
+local function navigationFocus()
+    local enabled=not modal.Visible and not garagePanel.Visible
+    for _,button in ipairs({play,garage,worldNav,races,settings,controls}) do button.Selectable=enabled end
+end
+modal:GetPropertyChangedSignal("Visible"):Connect(navigationFocus)
+garagePanel:GetPropertyChangedSignal("Visible"):Connect(navigationFocus)
 local function closeModal()
     modal.Visible, scrim.Visible = false, false
     garagePanel.Visible = false
@@ -2982,7 +3315,8 @@ controls.Activated:Connect(function()
     modalBody.Visible = true
     motion.Visible, flash.Visible = false, false
     modalBody.Position, modalBody.Size = UDim2.fromOffset(36, 96), UDim2.fromOffset(648, 300)
-    modalBody.Text = "DRIVE   W A S D or arrow keys\nDRIFT   Hold Space while turning\nITEM    E to fire your rocket\n\nController: R2 / L2 to drive, left stick to steer, A to drift, X for items.\nTouch: use the on-screen driving buttons."
+    modalBody.Text = "DRIVE   W A S D or arrow keys\nDRIFT   Hold Space while turning\nCAMERA  C to change view\n\nController: R2 / L2 to drive, left stick to steer, A to drift, Y to change camera.\nTouch: use the driving buttons and CAM to change view."
+    fitDialogBody()
     modal.Visible, scrim.Visible = true, true
     GuiService.SelectedObject = close
 end)
@@ -2992,6 +3326,7 @@ settings.Activated:Connect(function()
     motion.Visible, flash.Visible = true, true
     modalBody.Position, modalBody.Size = UDim2.fromOffset(36, 268), UDim2.fromOffset(648, 120)
     modalBody.Text = "Preferences apply for this session."
+    fitDialogBody()
     modal.Visible, scrim.Visible = true, true
     GuiService.SelectedObject = motion
 end)
@@ -3033,7 +3368,7 @@ worldNav.Activated:Connect(function()
     modalBody.Visible = true
     motion.Visible, flash.Visible = false, false
     modalBody.Position, modalBody.Size = UDim2.fromOffset(36, 96), UDim2.fromOffset(648, 300)
-    modalBody.Text = [[SEAMLESS OPEN WORLD DISTRICTS:
+    modalBody.Text = [[PLANNED WORLD DISTRICTS:
 
 • SOLARA COAST — Ocean boulevard, cliff overlooks & beach marina
 • ALPINES — High mountain switchbacks, snow pass & summit observatory
@@ -3041,13 +3376,14 @@ worldNav.Activated:Connect(function()
 • KARU DESERT — Canyons, dust speedways & salt flat speed traps
 • JADE FOREST — Ancient temple river crossings & narrow forest corridors
 
-Drive through any district in Free Roam to unlock instant fast-travel.]]
+These districts are in development. Fast travel is not available in this build.]]
+    fitDialogBody()
     modal.Visible, scrim.Visible = true, true
     GuiService.SelectedObject = close
 end)
 
 races.Activated:Connect(function()
-    modalTitle.Text = "10 GRAND PRIX CIRCUITS"
+    modalTitle.Text = "CIRCUIT DEVELOPMENT ROSTER"
     modalBody.Visible = true
     motion.Visible, flash.Visible = false, false
     modalBody.Position, modalBody.Size = UDim2.fromOffset(36, 96), UDim2.fromOffset(648, 300)
@@ -3058,7 +3394,8 @@ races.Activated:Connect(function()
             circuitList ..= string.format("%d. %s (%0.1f km, %d Turns, %s)\n", idx, c.Name, c.DistanceKm, c.Turns, c.Region)
         end
     end
-    modalBody.Text = "AVAILABLE CIRCUIT CALENDAR:\n\n" .. circuitList
+    modalBody.Text = "PLANNED CIRCUITS (not all playable yet):\n\n" .. circuitList
+    fitDialogBody()
     modal.Visible, scrim.Visible = true, true
     GuiService.SelectedObject = close
 end)
@@ -3071,7 +3408,7 @@ bindHover(resetBtn, resetStroke, false)
 bindHover(okBtn, okStroke, true)
 
 -- Join flow.
-local remotes = RS.ApexCoast:WaitForChild("Remotes")
+local remotes = Shared:WaitForChild("Remotes")
 local join = remotes:WaitForChild("JoinRace") :: RemoteEvent
 local joinStatus = remotes:WaitForChild("JoinStatus") :: RemoteEvent
 
@@ -3105,6 +3442,18 @@ joinStatus.OnClientEvent:Connect(function(success, message)
     if camera then camera.CameraType = Enum.CameraType.Custom end
 end)
 
+remotes:WaitForChild("ReturnToGarageStatus").OnClientEvent:Connect(function(success,result)
+    if not success then return end
+    pending=false;requestVersion+=1
+    player:SetAttribute("FrontendOpen",true)
+    gui.Enabled=true
+    modal.Visible,garagePanel.Visible,scrim.Visible=false,false,false
+    play.Caption.Text="RACE  ·  JOIN GRID"
+    local clock=require(Shared:WaitForChild("RaceDisplayMath"))
+    feedback.Text=typeof(result)=="table" and string.format("P%d finish  ·  %s",result.Rank,clock.time(result.Time)) or "Back in the paddock. Choose your next race."
+    if UIS.GamepadEnabled then GuiService.SelectedObject=play end
+end)
+
 -- Responsive reflow for narrow screens instead of shrinking buttons below touch size.
 local elapsed = 0
 local layoutMode = ""
@@ -3126,7 +3475,7 @@ local function layout(viewport)
     if mode == "portrait" then
         width, height = 480, 1120
     elseif mode == "compact" then
-        width, height = 1080, 700
+        width, height = 900, 450
     end
     canvas.Size = UDim2.fromOffset(width, height)
     scale.Scale = math.min(viewport.X / width, viewport.Y / height)
@@ -3150,8 +3499,11 @@ local function layout(viewport)
             box(controls, 24, 410, 210, 52)
             box(settings, 246, 410, 210, 52)
             box(garage, 24, 474, 432, 52)
-            box(feedback, 24, 540, 432, 46)
-            box(card, 24, 610, 432, 130)
+            box(worldNav,24,540,210,52)
+            box(races,246,540,210,52)
+            box(feedback,24,596,432,30)
+            profileBadge.Visible,gems.Visible,drivingFooter.Visible=false,false,false
+            box(card, 24, 644, 432, 150)
             box(cardTitle, 28, 42, 376, 40, 30)
             box(cardInfo, 28, 94, 376, 20, 14)
             box(garagePanel, 24, 760, 1200, 600)
@@ -3163,36 +3515,50 @@ local function layout(viewport)
             box(motion, 24, 120, 384, 52)
             box(flash, 24, 186, 384, 52)
         elseif mode == "compact" then
-            versionTag.Visible, footer.Visible = false, false
-            carInfo.Visible, workout.Visible = false, false
-            credits.Visible = true
-            garageScale.Scale = 0.8
-            box(topLine, 40, 42, 1000, 1)
-            box(brand, 40, 20, 320, 22, 20)
-            box(credits, 660, 20, 380, 20, 15)
-            box(status, 660, 44, 380, 16, 12)
-            box(title1, 36, 96, 680, 88, 76)
-            box(title2, 36, 182, 680, 88, 76)
-            box(kicker, 40, 286, 500, 24, 20)
-            box(play, 40, 340, 340, 58)
-            box(controls, 40, 412, 164, 52)
-            box(settings, 216, 412, 164, 52)
-            box(garage, 40, 478, 340, 52)
-            box(feedback, 40, 544, 340, 52)
-            box(card, 560, 336, 440, 140)
-            rack.Visible = false
-            box(garagePanel, 60, 60, 1200, 600)
-            box(modal, 180, 110, 720, 460)
-            box(modalTitle, 30, 18, 460, 42, 30)
-            box(modalRule, 30, 72, 660, 1)
-            box(modalBody, 30, 88, 660, 300)
-            box(close, 566, 404, 124, 44)
-            box(motion, 30, 120, 320, 52)
-            box(flash, 30, 186, 320, 52)
+            versionTag.Visible, footer.Visible, drivingFooter.Visible = false, false, false
+            carInfo.Visible, workout.Visible, description.Visible, profileBadge.Visible = false, false, false, false
+            credits.Visible, gems.Visible, status.Visible = false, false, false
+            rack.Visible=false
+            box(topLine,24,40,852,1)
+            box(brand,24,12,320,24,20)
+            box(title1,24,62,600,60,52)
+            box(title2,24,120,600,60,52)
+            box(kicker,24,182,852,24,16)
+            local buttons={play,garage,worldNav,races,settings,controls}
+            for i,button in ipairs(buttons) do
+                box(button,24+((i-1)%2)*260,220+math.floor((i-1)/2)*62,248,52)
+                button.Caption.TextSize=16
+                button.Caption.Size=UDim2.new(1,-68,1,0)
+                button.Num.Size=UDim2.new(0,34,1,0)
+            end
+            box(feedback,24,408,510,30,14)
+            box(card,560,220,316,164)
+            box(cardTitle,20,42,276,38,23)
+            box(cardInfo,20,88,276,40,12)
+            cardInfo.TextWrapped=true
+            box(cardDesc,20,130,276,26,11)
+            garageScale.Scale=.7
+            box(garagePanel,30,12,1200,600)
+            box(modal,90,14,720,420)
+            box(modalTitle,24,14,640,40,26)
+            box(modalRule,24,62,672,1)
+            box(modalBody,24,80,672,260,16)
+            box(close,566,356,124,52)
+            box(motion,24,92,320,52)
+            box(flash,24,154,320,52)
         else
             versionTag.Visible, footer.Visible, description.Visible = true, true, true
             status.Visible, rack.Visible = true, true
             credits.Visible, workout.Visible, carInfo.Visible = true, true, true
+            profileBadge.Visible,gems.Visible,drivingFooter.Visible=true,true,true
+            local buttons={play,garage,worldNav,races,settings,controls}
+            for i,button in ipairs(buttons) do
+                box(button,48+((i-1)%2)*310,560+math.floor((i-1)/2)*72,296,60)
+                button.Caption.TextSize=18
+                button.Caption.Size=UDim2.new(1,-72,1,0)
+                button.Num.Size=UDim2.new(0,34,1,0)
+            end
+            box(feedback,48,786,606,46)
             garageScale.Scale = 1
             box(garagePanel, 240, 180, 1200, 600)
         end
@@ -3203,9 +3569,9 @@ RunService:BindToRenderStep("ApexMenuCamera", Enum.RenderPriority.Camera.Value +
     if not gui.Enabled then return end
     local camera = workspace.CurrentCamera
     if not camera then return end
-    layout(camera.ViewportSize)
+    layout(shade.AbsoluteSize)
     elapsed += dt
-    local world = workspace:FindFirstChild("ApexCoastWorld") or workspace:FindFirstChild("RumbleRidesWorld")
+    local world = workspace:FindFirstChild("RumbleRidesWorld") or workspace:FindFirstChild("ApexCoastWorld")
     local focus = world and world:GetAttribute("MenuFocusPoint") or Vector3.new(0, 15, 0)
     local eye = world and world:GetAttribute("MenuCameraPosition") or Vector3.new(80, 60, 100)
     if not player:GetAttribute("ReducedMotion") then
@@ -3216,495 +3582,276 @@ RunService:BindToRenderStep("ApexMenuCamera", Enum.RenderPriority.Camera.Value +
 end)
 
 status.Text = "GRID STATUS: READY"
+UIS.LastInputTypeChanged:Connect(function(input)
+    if gui.Enabled and input.Name:find("Gamepad") then
+        if garagePanel.Visible then GuiService.SelectedObject=okBtn
+        elseif modal.Visible then GuiService.SelectedObject=close
+        else GuiService.SelectedObject=play end
+    end
+end)
 if UIS.GamepadEnabled then GuiService.SelectedObject = play end
 player:SetAttribute("FrontendReady", true)
 ]=]},
 {section="client", name="RaceHUD", class="LocalScript", source=[=[--!strict
--- Project Apex Coast — In-Game Racing & Free-Roam HUD
--- Faithful recreation of Master Reference Board 1 (Clean, perimeter-docked, zero screen clutter)
-
+-- Rumble Rides: live racing instruments. Server events own race results and timing.
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
-local GuiService = game:GetService("GuiService")
-local UserInputService = game:GetService("UserInputService")
-
-local ApexFolder = ReplicatedStorage:FindFirstChild("ApexCoast") or ReplicatedStorage:WaitForChild("RumbleRides")
-local Theme = require(ApexFolder:FindFirstChild("ApexTheme") or ApexFolder:WaitForChild("RumbleTheme"))
-local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui") :: PlayerGui
-
-local Remotes = ApexFolder:WaitForChild("Remotes") :: Folder
-local countdownRemote = Remotes:WaitForChild("CountdownTick") :: RemoteEvent
-local progressRemote = Remotes:WaitForChild("ProgressUpdated") :: RemoteEvent
-local raceFinishedRemote = Remotes:WaitForChild("RaceFinished") :: RemoteEvent
-
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "ApexCoastHUD"
-screenGui.ResetOnSpawn = false
-screenGui.IgnoreGuiInset = true
-screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
-screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-screenGui.Parent = PlayerGui
-
-local rootFrame = Instance.new("Frame")
-rootFrame.Name = "Root"
-rootFrame.Size = UDim2.fromScale(1, 1)
-rootFrame.BackgroundTransparency = 1
-rootFrame.Parent = screenGui
-
-local uiScale = Instance.new("UIScale")
-uiScale.Parent = rootFrame
-
-local function create<T>(class: string, parent: Instance, props: { [string]: any }): T
-    local object = Instance.new(class)
-    for key, value in pairs(props) do
-        (object :: any)[key] = value
-    end
-    object.Parent = parent
-    return object :: any
+local UIS = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local shared = RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
+local display = require(shared:WaitForChild("RaceDisplayMath"))
+local remotes = shared:WaitForChild("Remotes")
+local white, muted = Color3.fromRGB(242,246,248), Color3.fromRGB(157,176,187)
+local accent, dark = Color3.fromRGB(106,231,224), Color3.fromRGB(10,17,23)
+local function make(class, parent, props)
+    local obj = Instance.new(class)
+    for key,value in pairs(props) do obj[key] = value end
+    obj.Parent = parent
+    return obj
 end
-
--- ============================================================================
--- 1. TOP-LEFT: COMPACT TIMING & LAP CLUSTER (Ref Board 1: LAP 1/3 | TIME | BEST)
--- ============================================================================
-local timingPill = create("Frame", rootFrame, {
-    Name = "TimingCluster",
-    Position = UDim2.fromOffset(24, 20),
-    Size = UDim2.fromOffset(360, 42),
-    BackgroundColor3 = Color3.fromRGB(12, 15, 20),
-    BackgroundTransparency = 0.35,
-    BorderSizePixel = 0,
+local gui = make("ScreenGui", player:WaitForChild("PlayerGui"), {
+    Name="RumbleRidesHUD", ResetOnSpawn=false, ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,
+    ZIndexBehavior=Enum.ZIndexBehavior.Sibling, DisplayOrder=10,
 })
-Theme.MakeCorner(timingPill, 8)
-Theme.MakeStroke(timingPill, Theme.Line, 1, Enum.ApplyStrokeMode.Border)
-
-local lapLabel = create("TextLabel", timingPill, {
-    Name = "Lap",
-    Position = UDim2.fromOffset(14, 0),
-    Size = UDim2.fromOffset(80, 42),
-    BackgroundTransparency = 1,
-    Font = Theme.Heading,
-    Text = "LAP 1/3",
-    TextSize = 16,
-    TextColor3 = Theme.TextPrimary,
-    TextXAlignment = Enum.TextXAlignment.Left,
-})
-
-create("Frame", timingPill, {
-    Name = "Sep1",
-    Position = UDim2.fromOffset(98, 10),
-    Size = UDim2.fromOffset(1, 22),
-    BackgroundColor3 = Theme.Line,
-    BorderSizePixel = 0,
-})
-
-local timeLabel = create("TextLabel", timingPill, {
-    Name = "Time",
-    Position = UDim2.fromOffset(110, 0),
-    Size = UDim2.fromOffset(125, 42),
-    BackgroundTransparency = 1,
-    Font = Theme.Code,
-    Text = "00:00.000",
-    TextSize = 15,
-    TextColor3 = Theme.Secondary,
-    TextXAlignment = Enum.TextXAlignment.Left,
-})
-
-create("Frame", timingPill, {
-    Name = "Sep2",
-    Position = UDim2.fromOffset(242, 10),
-    Size = UDim2.fromOffset(1, 22),
-    BackgroundColor3 = Theme.Line,
-    BorderSizePixel = 0,
-})
-
-local bestLabel = create("TextLabel", timingPill, {
-    Name = "Best",
-    Position = UDim2.fromOffset(254, 0),
-    Size = UDim2.fromOffset(95, 42),
-    BackgroundTransparency = 1,
-    Font = Theme.Code,
-    Text = "BEST --:--",
-    TextSize = 13,
-    TextColor3 = Theme.TextMuted,
-    TextXAlignment = Enum.TextXAlignment.Left,
-})
-
--- ============================================================================
--- 2. TOP-RIGHT: COMPACT LIVE STANDINGS (Ref Board 1: Positions 1-6)
--- ============================================================================
-local standingsPill = create("Frame", rootFrame, {
-    Name = "StandingsCluster",
-    AnchorPoint = Vector2.new(1, 0),
-    Position = UDim2.new(1, -24, 0, 20),
-    Size = UDim2.fromOffset(200, 160),
-    BackgroundColor3 = Color3.fromRGB(12, 15, 20),
-    BackgroundTransparency = 0.45,
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(standingsPill, 8)
-Theme.MakeStroke(standingsPill, Theme.Line, 1, Enum.ApplyStrokeMode.Border)
-
-local standingsHeader = create("TextLabel", standingsPill, {
-    Name = "Header",
-    Position = UDim2.fromOffset(12, 6),
-    Size = UDim2.fromOffset(176, 18),
-    BackgroundTransparency = 1,
-    Font = Theme.Label,
-    Text = "STANDINGS",
-    TextSize = 11,
-    TextColor3 = Theme.TextMuted,
-    TextXAlignment = Enum.TextXAlignment.Left,
-})
-
-local rivals = {
-    { Pos = "1", Name = "Player 1", Color = Theme.Primary },
-    { Pos = "2", Name = "Shadow", Color = Theme.TextPrimary },
-    { Pos = "3", Name = "DriftKing", Color = Theme.TextPrimary },
-    { Pos = "4", Name = LocalPlayer.DisplayName or "You", Color = Theme.Secondary },
-    { Pos = "5", Name = "TurboTrey", Color = Theme.TextMuted },
-    { Pos = "6", Name = "Vortex", Color = Theme.TextFaint },
-}
-
-local rivalRows = {}
-for i, r in ipairs(rivals) do
-    local row = create("Frame", standingsPill, {
-        Name = "Row_" .. i,
-        Position = UDim2.fromOffset(8, 26 + (i - 1) * 21),
-        Size = UDim2.fromOffset(184, 19),
-        BackgroundColor3 = (r.Pos == "4") and Color3.fromRGB(24, 32, 44) or Color3.fromRGB(0, 0, 0),
-        BackgroundTransparency = (r.Pos == "4") and 0.2 or 1,
-        BorderSizePixel = 0,
-    })
-    Theme.MakeCorner(row, 4)
-
-    local pLbl = create("TextLabel", row, {
-        Name = "P",
-        Position = UDim2.fromOffset(4, 0),
-        Size = UDim2.fromOffset(20, 19),
-        BackgroundTransparency = 1,
-        Font = Theme.Heading,
-        Text = r.Pos,
-        TextSize = 12,
-        TextColor3 = r.Color,
-        TextXAlignment = Enum.TextXAlignment.Center,
-    })
-    local nLbl = create("TextLabel", row, {
-        Name = "N",
-        Position = UDim2.fromOffset(30, 0),
-        Size = UDim2.fromOffset(150, 19),
-        BackgroundTransparency = 1,
-        Font = Theme.Body,
-        Text = r.Name,
-        TextSize = 12,
-        TextColor3 = r.Color,
-        TextXAlignment = Enum.TextXAlignment.Left,
-        TextTruncate = Enum.TextTruncate.AtEnd,
-    })
-    rivalRows[i] = { pos = pLbl, name = nLbl, row = row }
+local root = make("Frame", gui, {Name="Root", Size=UDim2.fromScale(1,1), BackgroundTransparency=1})
+local function panel(name, size, anchor, position)
+    local p = make("Frame", root, {Name=name, Size=size, AnchorPoint=anchor, Position=position,
+        BackgroundColor3=dark, BackgroundTransparency=.3, BorderSizePixel=0})
+    make("UICorner",p,{CornerRadius=UDim.new(0,6)})
+    make("UIStroke",p,{Color=muted,Transparency=.8,Thickness=1})
+    return p
 end
-
--- ============================================================================
--- 3. BOTTOM-RIGHT: RADIAL TACHOMETER & SPEEDOMETER (Ref Board 1: 186 KM/H, G5)
--- ============================================================================
-local speedCluster = create("Frame", rootFrame, {
-    Name = "SpeedCluster",
-    AnchorPoint = Vector2.new(1, 1),
-    Position = UDim2.new(1, -24, 1, -20),
-    Size = UDim2.fromOffset(180, 140),
-    BackgroundColor3 = Color3.fromRGB(10, 13, 18),
-    BackgroundTransparency = 0.35,
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(speedCluster, 70)
-Theme.MakeStroke(speedCluster, Theme.Line, 2, Enum.ApplyStrokeMode.Border)
-
-local speedVal = create("TextLabel", speedCluster, {
-    Name = "SpeedVal",
-    Position = UDim2.fromOffset(10, 32),
-    Size = UDim2.fromOffset(160, 48),
-    BackgroundTransparency = 1,
-    Font = Theme.Display,
-    Text = "0",
-    TextSize = 44,
-    TextColor3 = Theme.TextPrimary,
-    TextXAlignment = Enum.TextXAlignment.Center,
-})
-
-local speedUnit = create("TextLabel", speedCluster, {
-    Name = "Unit",
-    Position = UDim2.fromOffset(10, 80),
-    Size = UDim2.fromOffset(160, 16),
-    BackgroundTransparency = 1,
-    Font = Theme.Label,
-    Text = "KM / H",
-    TextSize = 12,
-    TextColor3 = Theme.TextMuted,
-    TextXAlignment = Enum.TextXAlignment.Center,
-})
-
-local gearBadge = create("Frame", speedCluster, {
-    Name = "GearBadge",
-    AnchorPoint = Vector2.new(0.5, 0),
-    Position = UDim2.fromOffset(90, 100),
-    Size = UDim2.fromOffset(36, 26),
-    BackgroundColor3 = Theme.Primary,
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(gearBadge, 6)
-
-local gearText = create("TextLabel", gearBadge, {
-    Name = "Gear",
-    Size = UDim2.fromScale(1, 1),
-    BackgroundTransparency = 1,
-    Font = Theme.Heading,
-    Text = "1",
-    TextSize = 18,
-    TextColor3 = Theme.Surface,
-    TextXAlignment = Enum.TextXAlignment.Center,
-})
-
--- Subtle RPM Progress Ring Arc (Using semi-circular border fill)
-local rpmRing = create("Frame", speedCluster, {
-    Name = "RPMBar",
-    Position = UDim2.fromOffset(20, 12),
-    Size = UDim2.fromOffset(140, 6),
-    BackgroundColor3 = Color3.fromRGB(24, 30, 40),
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(rpmRing, 3)
-
-local rpmFill = create("Frame", rpmRing, {
-    Name = "RPMFill",
-    Size = UDim2.fromScale(0.1, 1),
-    BackgroundColor3 = Theme.Secondary,
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(rpmFill, 3)
-
--- ============================================================================
--- 4. BOTTOM-LEFT: MINIMALIST GPS RADAR (Ref Board 1: Circular compass minimap)
--- ============================================================================
-local minimapPill = create("Frame", rootFrame, {
-    Name = "MinimapCluster",
-    AnchorPoint = Vector2.new(0, 1),
-    Position = UDim2.new(0, 24, 1, -20),
-    Size = UDim2.fromOffset(120, 120),
-    BackgroundColor3 = Color3.fromRGB(10, 13, 18),
-    BackgroundTransparency = 0.35,
-    BorderSizePixel = 0,
-})
-Theme.MakeCorner(minimapPill, 60)
-Theme.MakeStroke(minimapPill, Theme.Line, 2, Enum.ApplyStrokeMode.Border)
-
-local compassNorth = create("TextLabel", minimapPill, {
-    Name = "North",
-    Position = UDim2.fromOffset(0, 6),
-    Size = UDim2.fromOffset(120, 16),
-    BackgroundTransparency = 1,
-    Font = Theme.Code,
-    Text = "N",
-    TextSize = 12,
-    TextColor3 = Theme.Primary,
-    TextXAlignment = Enum.TextXAlignment.Center,
-})
-
-local playerArrow = create("ImageLabel", minimapPill, {
-    Name = "PlayerBlip",
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.fromScale(0.5, 0.5),
-    Size = UDim2.fromOffset(16, 16),
-    BackgroundTransparency = 1,
-    Image = "rbxassetid://13846587425", -- Navigation arrow
-    ImageColor3 = Theme.Secondary,
-})
-
--- ============================================================================
--- 5. CENTER NOTIFICATIONS: COUNTDOWN / PODIUM BANNERS (Non-intrusive)
--- ============================================================================
-local centerBanner = create("TextLabel", rootFrame, {
-    Name = "CenterBanner",
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.fromScale(0.5, 0.32),
-    Size = UDim2.fromOffset(600, 100),
-    BackgroundTransparency = 1,
-    Font = Theme.Display,
-    TextScaled = true,
-    TextColor3 = Theme.Primary,
-    Visible = false,
-})
-Theme.MakeStroke(centerBanner, Color3.fromRGB(0, 0, 0), 4, Enum.ApplyStrokeMode.Border)
-
--- ============================================================================
--- 6. MOBILE TOUCH BUTTONS: TRANSLUCENT DOCKED CORNERS (Never covering road)
--- ============================================================================
-local touchControls = create("Frame", rootFrame, {
-    Name = "MobileTouchDock",
-    Size = UDim2.fromScale(1, 1),
-    BackgroundTransparency = 1,
-    Visible = UserInputService.TouchEnabled,
-})
-
-local function makeTouchBtn(name: string, symbol: string, xPos: UDim2, size: number)
-    local btn = create("TextButton", touchControls, {
-        Name = name,
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = xPos,
-        Size = UDim2.fromOffset(size, size),
-        BackgroundColor3 = Color3.fromRGB(15, 20, 28),
-        BackgroundTransparency = 0.5,
-        TextColor3 = Color3.fromRGB(240, 245, 255),
-        Text = symbol,
-        Font = Theme.Heading,
-        TextSize = math.floor(size * 0.4),
-        AutoButtonColor = false,
-    })
-    Theme.MakeCorner(btn, math.floor(size / 2))
-    Theme.MakeStroke(btn, Color3.fromRGB(80, 100, 125), 1.5, Enum.ApplyStrokeMode.Border)
-
-    btn.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch then
-            TweenService:Create(btn, TweenInfo.new(0.1), { BackgroundTransparency = 0.15, TextColor3 = Theme.Primary }):Play()
-        end
-    end)
-    btn.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.Touch then
-            TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundTransparency = 0.5, TextColor3 = Color3.fromRGB(240, 245, 255) }):Play()
-        end
-    end)
-    return btn
+local function label(parent,name,text,position,size,fontSize,color)
+    return make("TextLabel",parent,{Name=name,Text=text,Position=position,Size=size,
+        BackgroundTransparency=1,Font=Enum.Font.GothamMedium,TextSize=fontSize,
+        TextColor3=color or white,TextXAlignment=Enum.TextXAlignment.Left,
+        TextTruncate=Enum.TextTruncate.AtEnd})
 end
-
--- Docked Steering controls (Bottom-Left corner, away from car)
-local steerL = makeTouchBtn("TouchLeft", "◀", UDim2.new(0, 50, 1, -65), 58)
-local steerR = makeTouchBtn("TouchRight", "▶", UDim2.new(0, 125, 1, -65), 58)
-local driftB = makeTouchBtn("TouchDrift", "DRIFT", UDim2.new(0, 88, 1, -135), 52)
-driftB.TextSize = 11
-
--- Docked Throttle/Brake controls (Bottom-Right corner, away from car)
-local brakeB = makeTouchBtn("TouchBrake", "BRAKE", UDim2.new(1, -125, 1, -65), 58)
-brakeB.TextSize = 11
-local gasB = makeTouchBtn("TouchGas", "GO", UDim2.new(1, -50, 1, -65), 58)
-gasB.TextSize = 14
-local itemB = makeTouchBtn("TouchItem", "DRS", UDim2.new(1, -88, 1, -135), 52)
-itemB.TextSize = 11
-itemB.Visible = false
-
--- ============================================================================
--- 7. REAL-TIME DATA TELEMETRY & RESPONSIVE SCALING LOOP
--- ============================================================================
-local raceStartTick = os.clock()
-local currentLap = 1
-local totalLaps = 3
-
-progressRemote.OnClientEvent:Connect(function(data)
-    if data.Lap and data.TotalLaps then
-        currentLap = data.Lap
-        totalLaps = data.TotalLaps
-        lapLabel.Text = string.format("LAP %d/%d", data.Lap, data.TotalLaps)
+local timing=panel("Timing",UDim2.fromOffset(310,82),Vector2.zero,UDim2.fromOffset(16,12))
+local rank=label(timing,"Position","P -- / --",UDim2.fromOffset(12,7),UDim2.fromOffset(130,25),22)
+local lap=label(timing,"Lap","LAP -- / --",UDim2.fromOffset(166,7),UDim2.fromOffset(132,25),15,accent)
+local timer=label(timing,"RaceTime","00:00.000",UDim2.fromOffset(12,39),UDim2.fromOffset(148,30),23)
+timer.Font=Enum.Font.Code
+local best=label(timing,"BestLap","BEST  --:--.---",UDim2.fromOffset(166,42),UDim2.fromOffset(135,25),12,muted)
+local standings=panel("Standings",UDim2.fromOffset(230,194),Vector2.zero,UDim2.fromOffset(16,106))
+label(standings,"Title","RACE ORDER",UDim2.fromOffset(12,6),UDim2.fromOffset(205,22),11,muted)
+local rows={}
+for i=1,6 do
+    rows[i]=label(standings,"Driver"..i,"",UDim2.fromOffset(12,28+(i-1)*26),UDim2.fromOffset(205,24),14)
+end
+local map=panel("CircuitMap",UDim2.fromOffset(240,166),Vector2.new(1,0),UDim2.new(1,-16,0,12))
+local mapTitle=label(map,"Circuit","CIRCUIT",UDim2.fromOffset(12,6),UDim2.fromOffset(216,20),11,muted)
+local routeCanvas=make("Frame",map,{Name="Route",Position=UDim2.fromOffset(10,30),Size=UDim2.fromOffset(220,126),BackgroundTransparency=1,ClipsDescendants=true})
+local blip=label(routeCanvas,"Car","▲",UDim2.fromOffset(0,0),UDim2.fromOffset(18,18),18,accent)
+blip.AnchorPoint=Vector2.new(.5,.5);blip.TextXAlignment=Enum.TextXAlignment.Center;blip.ZIndex=4;blip.Visible=false
+local mapBounds=nil
+local function buildMap()
+    local route=shared:FindFirstChild("CircuitRoute")
+    if not route then return end
+    local points=route:GetChildren()
+    table.sort(points,function(a,b) return (tonumber(a.Name) or 0)<(tonumber(b.Name) or 0) end)
+    if #points<3 then return end
+    for _,child in ipairs(routeCanvas:GetChildren()) do if child.Name=="Segment" then child:Destroy() end end
+    local minX,minZ,maxX,maxZ=math.huge,math.huge,-math.huge,-math.huge
+    for _,point in ipairs(points) do
+        local v=point.Value
+        minX,minZ,maxX,maxZ=math.min(minX,v.X),math.min(minZ,v.Z),math.max(maxX,v.X),math.max(maxZ,v.Z)
     end
-    if data.Rank then
-        for i, row in ipairs(rivalRows) do
-            if row.name.Text == (LocalPlayer.DisplayName or "You") then
-                row.pos.Text = tostring(data.Rank)
-                break
-            end
-        end
+    mapBounds={minX,minZ,maxX,maxZ}
+    mapTitle.Text=route:GetAttribute("DisplayName") or "CIRCUIT"
+    for i,point in ipairs(points) do
+        local v,w=point.Value,points[i%#points+1].Value
+        local x,y=display.project(v.X,v.Z,minX,minZ,maxX,maxZ,220,126,12)
+        local u,z=display.project(w.X,w.Z,minX,minZ,maxX,maxZ,220,126,12)
+        local dx,dy=u-x,z-y
+        make("Frame",routeCanvas,{Name="Segment",AnchorPoint=Vector2.new(.5,.5),
+            Position=UDim2.fromOffset((x+u)/2,(y+z)/2),Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)+1,3),
+            Rotation=math.deg(math.atan2(dy,dx)),BackgroundColor3=i==1 and accent or white,BorderSizePixel=0})
     end
+end
+local mapUpdatePending=false
+local function requestMap()
+    if mapUpdatePending then return end
+    mapUpdatePending=true
+    task.delay(.15,function() mapUpdatePending=false;buildMap() end)
+end
+shared.DescendantAdded:Connect(function(child)
+    if child.Name=="CircuitRoute" or (child.Parent and child.Parent.Name=="CircuitRoute") then requestMap() end
 end)
-
-countdownRemote.OnClientEvent:Connect(function(msg: string)
-    centerBanner.Visible = true
-    centerBanner.Text = msg
-    centerBanner.TextColor3 = (msg == "GO!" or msg == "RUMBLE!") and Theme.Primary or Theme.TextPrimary
-    centerBanner.Size = UDim2.fromOffset(500, 80)
-    TweenService:Create(centerBanner, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-        Size = UDim2.fromOffset(650, 120),
-    }):Play()
-    if msg == "GO!" or msg == "RUMBLE!" then
-        raceStartTick = os.clock()
-        task.delay(1.2, function()
-            centerBanner.Visible = false
-        end)
+buildMap()
+local gauge=panel("SpeedCluster",UDim2.fromOffset(270,200),Vector2.new(.5,1),UDim2.new(.5,0,1,-12))
+gauge.BackgroundTransparency=.55
+local ticks={}
+for i=0,48 do
+    local angle=math.rad(140+i/48*260)
+    local x,y=135+math.cos(angle)*105,112+math.sin(angle)*89
+    ticks[i+1]=make("Frame",gauge,{Name="SpeedTick",AnchorPoint=Vector2.new(.5,.5),
+        Position=UDim2.fromOffset(x,y),Size=UDim2.fromOffset(i%8==0 and 3 or 2,i%8==0 and 15 or 8),
+        Rotation=math.deg(angle)+90,BorderSizePixel=0,BackgroundColor3=muted,BackgroundTransparency=.6})
+    if i%8==0 then
+        local n=label(gauge,"Scale",tostring(i*5),UDim2.fromOffset(135+math.cos(angle)*83,112+math.sin(angle)*67),UDim2.fromOffset(30,16),10,muted)
+        n.AnchorPoint=Vector2.new(.5,.5);n.TextXAlignment=Enum.TextXAlignment.Center
     end
+end
+local speed=label(gauge,"Speed","0",UDim2.fromOffset(45,66),UDim2.fromOffset(180,64),54)
+speed.TextXAlignment=Enum.TextXAlignment.Center
+local unit=label(gauge,"Unit","KM/H",UDim2.fromOffset(90,127),UDim2.fromOffset(90,20),12,muted)
+unit.TextXAlignment=Enum.TextXAlignment.Center
+local drive=label(gauge,"Drive","N",UDim2.fromOffset(115,151),UDim2.fromOffset(40,30),23,accent)
+drive.TextXAlignment=Enum.TextXAlignment.Center
+local cameraHint=label(root,"CameraHint","C  CAMERA",UDim2.new(1,-190,1,-34),UDim2.fromOffset(172,22),12,muted)
+local banner=label(root,"Banner","",UDim2.fromScale(.5,.3),UDim2.fromScale(.65,.14),44)
+banner.AnchorPoint=Vector2.new(.5,.5);banner.TextXAlignment=Enum.TextXAlignment.Center;banner.TextScaled=true;banner.Visible=false
+make("UITextSizeConstraint",banner,{MaxTextSize=58,MinTextSize=16})
+local dock=make("Frame",root,{Name="MobileTouchDock",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Visible=UIS.TouchEnabled})
+local function button(name,text,pos)
+    local b=make("TextButton",dock,{Name=name,Text=text,Position=pos,AnchorPoint=Vector2.new(.5,.5),
+        Size=UDim2.fromOffset(58,58),Font=Enum.Font.GothamBold,TextSize=13,TextColor3=white,
+        BackgroundColor3=dark,BackgroundTransparency=.25,BorderSizePixel=0,Selectable=false})
+    make("UICorner",b,{CornerRadius=UDim.new(.5,0)})
+    make("UIStroke",b,{Color=muted,Transparency=.35})
+    return b
+end
+button("TouchLeft","◀",UDim2.new(0,46,1,-50))
+button("TouchRight","▶",UDim2.new(0,116,1,-50))
+button("TouchDrift","DRIFT",UDim2.new(0,81,1,-119))
+button("TouchBrake","BRAKE",UDim2.new(1,-116,1,-50))
+button("TouchGas","GO",UDim2.new(1,-46,1,-50))
+local item=button("TouchItem","ITEM",UDim2.new(1,-151,1,-119));item.Visible=false
+button("TouchCamera","CAM",UDim2.new(1,-81,1,-119))
+local scales={}
+for _,p in ipairs({timing,standings,map,gauge}) do scales[p]=make("UIScale",p,{Scale=1}) end
+local function layout()
+    local v=root.AbsoluteSize
+    if v.X<=0 then return end
+    local compact=v.X<900 or v.Y<550
+    local s=math.clamp(math.min(v.X/900,v.Y/650),.7,1.15)
+    for _,scale in pairs(scales) do scale.Scale=s end
+    standings.Visible=not compact
+    map.Visible=v.X>=600
+    gauge.Position=UDim2.new(.5,0,1,-8)
+    if UIS.TouchEnabled and v.X<600 then scales[gauge].Scale=.65 end
+    cameraHint.Visible=not UIS.TouchEnabled and v.X>=700
+end
+root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout);layout()
+UIS.LastInputTypeChanged:Connect(function(input)
+    cameraHint.Text=input.Name:find("Gamepad") and "Y  CAMERA" or "C  CAMERA"
 end)
-
-raceFinishedRemote.OnClientEvent:Connect(function(results)
-    if results.Rank == 1 then
-        centerBanner.Text = "VICTORY! 1ST PLACE"
-        centerBanner.TextColor3 = Theme.Primary
+local running=false
+local elapsed,received=0,os.clock()
+local ownFinished=false
+local bannerVersion=0
+local function announce(text,duration)
+    bannerVersion+=1;local version=bannerVersion
+    banner.Text=text;banner.Visible=true
+    if duration then task.delay(duration,function() if version==bannerVersion then banner.Visible=false end end) end
+end
+remotes.RaceStateChanged.OnClientEvent:Connect(function(state)
+    if state=="Countdown" then
+        running=false;ownFinished=false;elapsed=0;timer.Text="00:00.000";best.Text="BEST  --:--.---"
+        rank.Text="P -- / --";lap.Text="LAP -- / --"
+        for _,row in ipairs(rows) do row.Text="" end
+    elseif state=="Racing" then
+        running=true;received=os.clock()
     else
-        centerBanner.Text = string.format("P%d FINISH", results.Rank)
-        centerBanner.TextColor3 = Theme.TextPrimary
-    end
-    centerBanner.Visible = true
-end)
-
--- Responsive reflow: Scale HUD smoothly for mobile vs desktop displays
-local lastViewport = Vector2.zero
-local function updateLayout()
-    local vp = rootFrame.AbsoluteSize
-    if vp == lastViewport or vp.X < 1 or vp.Y < 1 then return end
-    lastViewport = vp
-
-    -- Compute scale: on compact mobile screens, scale gracefully so UI never crowds center
-    local targetScale = 1.0
-    if vp.X < 900 then
-        targetScale = math.clamp(vp.X / 1000, 0.75, 0.95)
-    end
-    uiScale.Scale = targetScale
-
-    -- Hide vertical standings on very narrow phone screens to maximize driving visibility
-    standingsPill.Visible = (vp.X >= 750)
-end
-
-RunService.RenderStepped:Connect(function()
-    updateLayout()
-
-    -- Real-time elapsed time calculation
-    local elapsed = math.max(0, os.clock() - raceStartTick)
-    local mins = math.floor(elapsed / 60)
-    local secs = math.floor(elapsed % 60)
-    local ms = math.floor((elapsed * 1000) % 1000)
-    timeLabel.Text = string.format("%02d:%02d.%03d", mins, secs, ms)
-
-    -- Dynamic speed, gear and RPM calculation
-    local char = LocalPlayer.Character
-    local root = char and char:FindFirstChild("HumanoidRootPart") :: BasePart?
-    if root then
-        local spdStuds = root.AssemblyLinearVelocity.Magnitude
-        local spdKmh = math.floor(spdStuds * 0.28 * 3.6 + 0.5)
-        speedVal.Text = tostring(spdKmh)
-
-        local gear = 1
-        if spdKmh > 190 then gear = 6
-        elseif spdKmh > 150 then gear = 5
-        elseif spdKmh > 110 then gear = 4
-        elseif spdKmh > 75 then gear = 3
-        elseif spdKmh > 35 then gear = 2
-        else gear = 1 end
-        gearText.Text = tostring(gear)
-
-        local rpmRatio = math.clamp(spdKmh / 260, 0.08, 1.0)
-        rpmFill.Size = UDim2.new(rpmRatio, 0, 1, 0)
-        rpmFill.BackgroundColor3 = (rpmRatio > 0.88) and Color3.fromRGB(255, 50, 50) or Theme.Secondary
-
-        -- Rotate player navigation blip to match vehicle heading
-        local look = root.CFrame.LookVector
-        local angle = math.atan2(-look.X, -look.Z)
-        playerArrow.Rotation = math.deg(angle)
+        if running then elapsed+=os.clock()-received end
+        running=false
+        if state=="Finished" and not ownFinished then announce("SESSION COMPLETE",4) end
     end
 end)
-
-local function updateVisibility()
-    screenGui.Enabled = LocalPlayer:GetAttribute("FrontendOpen") == false
+remotes.CountdownTick.OnClientEvent:Connect(function(message)
+    if player:GetAttribute("RaceReady")~=true then return end
+    announce(tostring(message),(message=="GO!" or message=="RUMBLE!") and 1.2 or nil)
+end)
+remotes.ProgressUpdated.OnClientEvent:Connect(function(data)
+    if typeof(data)~="table" then return end
+    if data.Rank then rank.Text=string.format("P %02d / %02d",data.Rank,data.TotalRacers or 1) end
+    if data.Lap then lap.Text=string.format("LAP %d / %d",data.Lap,data.TotalLaps or 3) end
+    if data.BestLap then best.Text="BEST  "..display.time(data.BestLap) end
+    if data.Elapsed and not ownFinished then
+        elapsed=data.Elapsed;received=os.clock();running=shared:GetAttribute("RaceState")=="Racing"
+    end
+    if data.Standings then
+        local first=math.max(1,(data.Rank or 1)-3)
+        first=math.min(first,math.max(1,#data.Standings-5))
+        for i,row in ipairs(rows) do
+            local entry=data.Standings[first+i-1]
+            row.Text=entry and string.format("%02d   %s%s",entry.Rank,entry.Name,entry.Finished and "  ✓" or "") or ""
+            row.TextColor3=entry and entry.UserId==player.UserId and accent or white
+        end
+    end
+end)
+remotes.RaceFinished.OnClientEvent:Connect(function(result)
+    if typeof(result)~="table" or result.UserId~=player.UserId then return end
+    ownFinished=true;running=false;elapsed=result.Time;timer.Text=display.time(elapsed)
+    if result.BestLap then best.Text="BEST  "..display.time(result.BestLap) end
+    announce(string.format("P%d  •  FINISH",result.Rank),5)
+end)
+local function visibility() gui.Enabled=player:GetAttribute("FrontendOpen")==false end
+player:GetAttributeChangedSignal("FrontendOpen"):Connect(visibility);visibility()
+local returnButton=make("TextButton",root,{
+    Name="ReturnGarage",Text="LEAVE RACE",AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,12),
+    Size=UDim2.fromOffset(124,40),BackgroundColor3=dark,BackgroundTransparency=.2,
+    TextColor3=white,Font=Enum.Font.GothamMedium,TextSize=12,BorderSizePixel=0,Selectable=true,
+})
+make("UICorner",returnButton,{CornerRadius=UDim.new(0,6)})
+local returnPending=false
+local returnVersion=0
+local function returnToGarage()
+    if not gui.Enabled or returnPending then return end
+    returnPending=true;returnVersion+=1
+    local version=returnVersion
+    returnButton.Text="RETURNING..."
+    remotes.ReturnToGarage:FireServer()
+    task.delay(8,function()
+        if returnPending and version==returnVersion then returnPending=false;returnButton.Text="RETRY RETURN" end
+    end)
 end
-LocalPlayer:GetAttributeChangedSignal("FrontendOpen"):Connect(updateVisibility)
-updateVisibility()
-
-print("🏎️ [Apex Coast] Minimalist Reference HUD Loaded (Clean perimeter docked).")
+returnButton.Activated:Connect(returnToGarage)
+local CAS=game:GetService("ContextActionService")
+CAS:BindAction("ReturnGarage",function(_,state)
+    if not gui.Enabled or UIS:GetFocusedTextBox() then return Enum.ContextActionResult.Pass end
+    if state==Enum.UserInputState.Begin then returnToGarage() end
+    return Enum.ContextActionResult.Sink
+end,false,Enum.KeyCode.M,Enum.KeyCode.ButtonB)
+remotes.ReturnToGarageStatus.OnClientEvent:Connect(function(success,message)
+    returnPending=false;returnVersion+=1;returnButton.Text="LEAVE RACE"
+    if not success then announce(typeof(message)=="string" and message or "RETURN FAILED",3) end
+end)
+remotes.RaceStateChanged.OnClientEvent:Connect(function(state)
+    if not returnPending then returnButton.Text=state=="Finished" and "GARAGE  •  B / M" or "LEAVE RACE" end
+end)
+local accumulator=0
+RunService.RenderStepped:Connect(function(dt)
+    if not gui.Enabled then return end
+    accumulator+=dt
+    if accumulator<1/30 then return end
+    accumulator=0
+    timer.Text=display.time(elapsed+(running and os.clock()-received or 0))
+    local humanoid=player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    local seat=humanoid and humanoid.SeatPart
+    local car=seat and seat:FindFirstAncestorOfClass("Model")
+    local chassis=car and car:FindFirstChild("Chassis")
+    local kmh=0
+    if chassis and chassis:IsA("BasePart") then
+        kmh=display.kmh(chassis.AssemblyLinearVelocity.Magnitude)
+        local signed=chassis.AssemblyLinearVelocity:Dot(chassis.CFrame.LookVector)
+        drive.Text=kmh<1 and "N" or (signed<0 and "R" or "D")
+        if mapBounds then
+            local v=chassis.Position
+            local x,y=display.project(v.X,v.Z,mapBounds[1],mapBounds[2],mapBounds[3],mapBounds[4],220,126,12)
+            blip.Position=UDim2.fromOffset(x,y);blip.Visible=true
+            local look=chassis.CFrame.LookVector
+            blip.Rotation=math.deg(math.atan2(look.X,-look.Z))
+        end
+    else drive.Text="N";blip.Visible=false end
+    speed.Text=tostring(math.floor(kmh+.5))
+    for i,tick in ipairs(ticks) do
+        tick.BackgroundTransparency=(i-1)*5<=kmh and 0 or .65
+        tick.BackgroundColor3=(i-1)*5<=kmh and accent or muted
+    end
+end)
 ]=]},
 {section="client", name="Soundtrack", class="LocalScript", source=[=[-- Creator Store rock candidates. Loading failures never block the game.
 local player=game:GetService('Players').LocalPlayer
@@ -3747,7 +3894,7 @@ local Workspace = game:GetService("Workspace")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
 
-local ApexShared = ReplicatedStorage:FindFirstChild("ApexCoast") or ReplicatedStorage:WaitForChild("RumbleRides")
+local ApexShared = ReplicatedStorage:FindFirstChild("RumbleRides") or ReplicatedStorage:WaitForChild("ApexCoast")
 local VehicleStats = require(ApexShared:WaitForChild("VehicleStats") :: any)
 local Remotes = ApexShared:WaitForChild("Remotes") :: Folder
 
@@ -3755,7 +3902,12 @@ local triggerBoostRemote = Remotes:FindFirstChild("TriggerBoost") :: RemoteEvent
 local usePowerUpRemote = Remotes:FindFirstChild("UsePowerUp") :: RemoteEvent?
 
 -- Tuning stats for the active vehicle
-local tuning = VehicleStats.KSW_K1 or VehicleStats.RR_Prototype01
+local CareerRules=require(ApexShared:WaitForChild("CareerRules"))
+local baseTuning = VehicleStats.KSW_K1 or VehicleStats.RR_Prototype01
+local tuning = CareerRules.tuning(baseTuning,LocalPlayer:GetAttribute("EngineLevel"))
+LocalPlayer:GetAttributeChangedSignal("EngineLevel"):Connect(function()
+    tuning=CareerRules.tuning(baseTuning,LocalPlayer:GetAttribute("EngineLevel"))
+end)
 
 -- Driving state variables
 local throttle = 0
@@ -3764,7 +3916,7 @@ local isDrifting = false
 local currentSpeed = 0
 local boostMultiplier = 1.0
 local boostExpires = 0
-local Presentation = require(RumbleRidesShared:WaitForChild("SessionPresentation"))
+local Presentation = require(ApexShared:WaitForChild("SessionPresentation"))
 local cameraActive = false
 local previousCameraMode = ""
 local cameraFilter = RaycastParams.new()
@@ -3779,28 +3931,28 @@ local alignOrientation: AlignOrientation? = nil
 local groundFilter = RaycastParams.new()
 groundFilter.FilterType = Enum.RaycastFilterType.Exclude
 groundFilter.RespectCanCollide = true
-local held: { [string]: boolean } = {}
-local analogSteer = 0
-
+local Input = require(ApexShared:WaitForChild("DrivingInput"))
+local inputs = Input.new()
+local function refreshInput() throttle,steer,isDrifting=inputs:read() end
+local function clearInput() inputs:clear();refreshInput() end
+local function inputAllowed()
+    return LocalPlayer:GetAttribute("FrontendOpen")==false and not UserInputService:GetFocusedTextBox()
+end
 local function updateControls(actionName: string, inputState: Enum.UserInputState, inputObject: InputObject)
-    if LocalPlayer:GetAttribute("FrontendOpen") ~= false then return Enum.ContextActionResult.Pass end
-    if UserInputService:GetFocusedTextBox() then return Enum.ContextActionResult.Pass end
-    if actionName == "SteerAxis" then
-        analogSteer = inputState == Enum.UserInputState.Cancel and 0 or -inputObject.Position.X
-        if math.abs(analogSteer) < 0.15 then analogSteer = 0 end
+    local released=inputState==Enum.UserInputState.End or inputState==Enum.UserInputState.Cancel
+    if not inputAllowed() then clearInput();return Enum.ContextActionResult.Pass end
+    if actionName=="SteerAxis" then
+        inputs:axisValue(released and 0 or -inputObject.Position.X)
+    else
+        local trigger=inputObject.KeyCode==Enum.KeyCode.ButtonR2 or inputObject.KeyCode==Enum.KeyCode.ButtonL2
+        local value=released and 0 or (trigger and inputObject.Position.Z or 1)
+        inputs:set(actionName,inputObject.KeyCode,value)
+        if actionName=="UseItem" and inputState==Enum.UserInputState.Begin and activeVehicleModel and usePowerUpRemote then
+            usePowerUpRemote:FireServer()
+        end
     end
-    if inputState == Enum.UserInputState.Begin then
-        held[actionName] = true
-        if actionName == "UseItem" and activeVehicleModel then usePowerUpRemote:FireServer() end
-    elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
-        held[actionName] = nil
-    end
-    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-    if steer == 0 then steer = analogSteer end
-    isDrifting = held.Drift == true
-    if activeVehicleModel then return Enum.ContextActionResult.Sink end
-    return Enum.ContextActionResult.Pass
+    refreshInput()
+    return activeVehicleModel and Enum.ContextActionResult.Sink or Enum.ContextActionResult.Pass
 end
 
 -- Bind inputs
@@ -3808,16 +3960,17 @@ local controlsBound = false
 local function bindDrivingControls()
 if controlsBound or LocalPlayer:GetAttribute("FrontendOpen") ~= false then return end
 controlsBound = true
-ContextActionService:BindActionAtPriority("ThrottleForward", updateControls, true, 3000, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR2)
-ContextActionService:BindActionAtPriority("ThrottleBackward", updateControls, true, 3000, Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL2)
-ContextActionService:BindActionAtPriority("SteerLeft", updateControls, true, 3000, Enum.KeyCode.A, Enum.KeyCode.Left)
-ContextActionService:BindActionAtPriority("SteerRight", updateControls, true, 3000, Enum.KeyCode.D, Enum.KeyCode.Right)
+ContextActionService:BindActionAtPriority("ThrottleForward", updateControls, false, 3000, Enum.KeyCode.W, Enum.KeyCode.Up, Enum.KeyCode.ButtonR2)
+ContextActionService:BindActionAtPriority("ThrottleBackward", updateControls, false, 3000, Enum.KeyCode.S, Enum.KeyCode.Down, Enum.KeyCode.ButtonL2)
+ContextActionService:BindActionAtPriority("SteerLeft", updateControls, false, 3000, Enum.KeyCode.A, Enum.KeyCode.Left)
+ContextActionService:BindActionAtPriority("SteerRight", updateControls, false, 3000, Enum.KeyCode.D, Enum.KeyCode.Right)
 ContextActionService:BindActionAtPriority("SteerAxis", updateControls, false, 3000, Enum.KeyCode.Thumbstick1)
-ContextActionService:BindActionAtPriority("Drift", updateControls, true, 3000, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
-ContextActionService:BindActionAtPriority("UseItem", updateControls, true, 3000, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
+ContextActionService:BindActionAtPriority("Drift", updateControls, false, 3000, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+ContextActionService:BindActionAtPriority("UseItem", updateControls, false, 3000, Enum.KeyCode.E, Enum.KeyCode.ButtonX)
 local cameraModes = {"CHASE", "WIDE", "COCKPIT", "BUMPER"}
 local currentCameraIndex = 1
 local function cycleCameraAction(actionName: string, inputState: Enum.UserInputState)
+    if not inputAllowed() then return Enum.ContextActionResult.Pass end
     if inputState == Enum.UserInputState.Begin then
         currentCameraIndex = (currentCameraIndex % #cameraModes) + 1
         local newMode = cameraModes[currentCameraIndex]
@@ -3830,32 +3983,24 @@ ContextActionService:BindActionAtPriority("CycleCamera", cycleCameraAction, fals
 -- Mobile touch controls are cleanly integrated into RaceHUD dock to eliminate screen clutter.
 if UserInputService.TouchEnabled then
     task.spawn(function()
-        local hud = LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("ApexCoastHUD") or LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RumbleRidesHUD", 10)
+        local hud = LocalPlayer:WaitForChild("PlayerGui"):WaitForChild("RumbleRidesHUD", 10)
         if not hud then return end
         local dock = hud:WaitForChild("Root"):WaitForChild("MobileTouchDock", 10)
         if not dock then return end
         
         local function bindTouch(btnName: string, action: string)
-            local btn = dock:FindFirstChild(btnName) :: TextButton?
+            local btn=dock:FindFirstChild(btnName)
             if not btn then return end
             btn.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.Touch then
-                    held[action] = true
-                    if action == "UseItem" and activeVehicleModel and usePowerUpRemote then usePowerUpRemote:FireServer() end
-                    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-                    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-                    isDrifting = held.Drift == true
-                end
-            end)
-            btn.InputEnded:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.Touch then
-                    held[action] = nil
-                    throttle = (held.ThrottleForward and 1 or 0) - (held.ThrottleBackward and 1 or 0)
-                    steer = (held.SteerLeft and 1 or 0) - (held.SteerRight and 1 or 0)
-                    isDrifting = held.Drift == true
-                end
+                if input.UserInputType~=Enum.UserInputType.Touch or not inputAllowed() then return end
+                inputs:set(action,input,1);refreshInput()
+                if action=="UseItem" and activeVehicleModel and usePowerUpRemote then usePowerUpRemote:FireServer() end
             end)
         end
+        local cameraButton=dock:FindFirstChild("TouchCamera")
+        if cameraButton then cameraButton.Activated:Connect(function()
+            cycleCameraAction("CycleCamera",Enum.UserInputState.Begin)
+        end) end
         bindTouch("TouchLeft", "SteerLeft")
         bindTouch("TouchRight", "SteerRight")
         bindTouch("TouchGas", "ThrottleForward")
@@ -3872,10 +4017,15 @@ end)
 end
 LocalPlayer:GetAttributeChangedSignal("FrontendOpen"):Connect(bindDrivingControls)
 bindDrivingControls()
-UserInputService.WindowFocusReleased:Connect(function()
-    table.clear(held)
-    throttle, steer, analogSteer, isDrifting = 0, 0, 0, false
+-- Release globally so lifting a finger outside its original button cannot stick a pedal.
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType==Enum.UserInputType.Touch then inputs:release(input);refreshInput() end
 end)
+UserInputService.WindowFocusReleased:Connect(clearInput)
+UserInputService.TextBoxFocused:Connect(clearInput)
+UserInputService.GamepadDisconnected:Connect(clearInput)
+LocalPlayer:GetAttributeChangedSignal("FrontendOpen"):Connect(clearInput)
+LocalPlayer.CharacterRemoving:Connect(clearInput)
 
 -- Boost Pad response
 if triggerBoostRemote then
@@ -3914,7 +4064,7 @@ RunService.RenderStepped:Connect(function(dt: number)
             local root = char:FindFirstChild("HumanoidRootPart") :: BasePart?
             if root then
                 -- Check if character is seated or near a vehicle
-                local world = Workspace:FindFirstChild("ApexCoastWorld") or Workspace:FindFirstChild("RumbleRidesWorld")
+                local world = Workspace:FindFirstChild("RumbleRidesWorld") or Workspace:FindFirstChild("ApexCoastWorld")
                 if world then
                     local vehicles = world:FindFirstChild("Vehicles")
                     if vehicles then
@@ -3952,21 +4102,25 @@ RunService.RenderStepped:Connect(function(dt: number)
     -- Acceleration & speed calculation
     local targetSpeed = 0
     if throttle > 0 then
-        targetSpeed = tuning.TopSpeed * boostMultiplier
+        targetSpeed = tuning.TopSpeed * boostMultiplier * throttle
     elseif throttle < 0 then
-        targetSpeed = -tuning.ReverseSpeed
+        targetSpeed = tuning.ReverseSpeed * throttle
     end
 
-    local accelRate = (throttle ~= 0) and tuning.Acceleration or tuning.BrakeDeceleration
+    local braking = throttle * currentSpeed < 0
+    local accelRate = (braking or throttle == 0) and tuning.BrakeDeceleration or tuning.Acceleration
     currentSpeed = math.clamp(
-        currentSpeed + (targetSpeed - currentSpeed) * math.min(dt * accelRate * 0.1, 1),
+        currentSpeed + (targetSpeed - currentSpeed) * (1 - math.exp(-dt * accelRate * 0.1)),
         -tuning.ReverseSpeed,
         tuning.TopSpeed * boostMultiplier
     )
 
     -- Steering angle
     local steerMultiplier = isDrifting and tuning.DriftSteerMultiplier or 1.0
-    local yawDelta = steer * tuning.SteerSpeed * steerMultiplier * dt
+    -- Reduce stationary rotation and high-speed steering sensitivity; reverse steering follows travel direction.
+    local speedRatio = math.clamp(math.abs(currentSpeed) / math.max(tuning.TopSpeed, 1), 0, 1)
+    local steeringAuthority = math.clamp(math.abs(currentSpeed) / 8, 0, 1) * (1 - 0.45 * speedRatio)
+    local yawDelta = steer * tuning.SteerSpeed * steerMultiplier * steeringAuthority * math.sign(currentSpeed) * dt
 
     -- Apply CFrame orientation & velocity
     local currentCF = vehicleRoot.CFrame
@@ -3983,7 +4137,7 @@ RunService.RenderStepped:Connect(function(dt: number)
     
     -- Velocity forward with lateral drift slip
     local forwardVel = tangent * currentSpeed
-    local rightVel = newCF.RightVector * (isDrifting and (steer * -15) or 0)
+    local rightVel = newCF.RightVector * (isDrifting and (steer * -15 * math.clamp(math.abs(currentSpeed) / 30, 0, 1)) or 0)
     -- Preserve gravity and ramp momentum instead of resetting vertical speed each frame.
     local horizontal = forwardVel + rightVel
     local vertical = vehicleRoot.AssemblyLinearVelocity.Y
@@ -4014,7 +4168,7 @@ RunService.RenderStepped:Connect(function(dt: number)
             local eyePos = basePos + cf.UpVector * 1.2 + cf.LookVector * 0.3
             local lookTarget = eyePos + heading * 50 + cf.UpVector * 0.2 + (cf.RightVector * steer * 2)
             wanted = eyePos
-            target = CFrame.lookAt(eyePos, lookTarget, up)
+            target = CFrame.lookAt(eyePos, lookTarget, cf.UpVector)
         elseif mode == "BUMPER" then
             -- Forward road view beyond chassis nose
             local nose = vehicleRoot.Position + cf.LookVector * (vehicleRoot.Size.Z * .5 + 1.2)
@@ -4059,12 +4213,12 @@ function Showroom.mount(backdrop,player)
         camera.CFrame=CFrame.lookAt(Vector3.new(math.sin(a)*distance,7,-math.cos(a)*distance),Vector3.new(0,-.1,0))
     end)
     local paintConnection=player:GetAttributeChangedSignal("CarPaint"):Connect(function()
-        local shared = RS:FindFirstChild("ApexCoast") or RS:FindFirstChild("RumbleRides")
+        local shared = RS:FindFirstChild("RumbleRides") or RS:FindFirstChild("ApexCoast")
         if model and shared then require(shared.ApexVisual).Paint(model,player:GetAttribute("CarPaint")) end
     end)
     viewport.Destroying:Once(function() running=false;connection:Disconnect();paintConnection:Disconnect() end)
     task.spawn(function()
-        local shared=RS:FindFirstChild("ApexCoast") or RS:WaitForChild("RumbleRides")
+        local shared=RS:FindFirstChild("RumbleRides") or RS:WaitForChild("ApexCoast")
         local visual=require(shared:WaitForChild("ApexVisual"))
         local car,err=visual.Create()
         if not running then if car then car:Destroy() end;return end
@@ -4522,7 +4676,7 @@ local function load()
 		{ "[01/04] SYNCHRONIZING REAL-TIME CIRCUIT TELEMETRY", function() return game:IsLoaded() end },
 		{ "[02/04] PREPARING STARTING GRID & PADDOCK SENSORS", function() return (workspace:FindFirstChild("ApexCoastWorld") or workspace:FindFirstChild("RumbleRidesWorld")) ~= nil end },
 		{ "[03/04] CONNECTING HIGH-SPEED TIMING TRANSPONDERS", function()
-			local s = RS:FindFirstChild("ApexCoast") or RS:FindFirstChild("RumbleRides")
+			local s = RS:FindFirstChild("RumbleRides") or RS:FindFirstChild("ApexCoast")
 			local remotes = s and s:FindFirstChild("Remotes")
 			return remotes and remotes:FindFirstChild("JoinRace") and remotes:FindFirstChild("JoinStatus")
 		end },
@@ -4690,17 +4844,23 @@ local function ensure(parent, name, class)
     object.Parent = parent
     return object
 end
-local shared = ensure(rs, "ApexCoast", "Folder")
+-- Keep the existing project namespace; never install a second racing runtime.
+local family = rs:FindFirstChild("RumbleRides") and "RumbleRides" or (rs:FindFirstChild("ApexCoast") and "ApexCoast" or "RumbleRides")
+local shared = ensure(rs, family, "Folder")
 ensure(shared, "Remotes", "Folder")
-local server = ss:FindFirstChild("ApexCoastServer")
-if not server then server = ensure(ss, "ApexCoastServer", "Folder") end
+local server = ss:FindFirstChild(family .. "Server")
+if not server then server = ensure(ss, family .. "Server", "Folder") end
 assert(server:IsA("Folder") or server:IsA("Script"), "Unsupported server layout")
 local serviceParent = server:IsA("Script") and server or ensure(server, "Services", "Folder")
-local client = ensure(sp, "ApexCoastClient", "Folder")
-local first = ensure(game:GetService("ReplicatedFirst"), "ApexCoastBoot", "Folder")
+local client = ensure(sp, family .. "Client", "Folder")
+local first = ensure(game:GetService("ReplicatedFirst"), family .. "Boot", "Folder")
 local targets = {}
 -- Validate every target before replacing any script source.
 for index, record in ipairs(sources) do
+    if record.class == "Script" and not server:IsA("Script") then
+        local previous = server:FindFirstChild("RumbleRidesMainServer") or server:FindFirstChild("ApexCoastMainServer")
+        record.name = previous and previous.Name or (family .. "MainServer")
+    end
     local parent = record.section == "shared" and shared or record.section == "client" and client or record.section == "first" and first or serviceParent
     if record.class == "Script" then parent = server end
     local existing = record.class == "Script" and server:IsA("Script") and server or parent:FindFirstChild(record.name)

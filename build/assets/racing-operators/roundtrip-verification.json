@@ -1,0 +1,62 @@
+[
+  {
+    "asset": "01_COMET_Driver.blend",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "bounds_m": [
+      1.0819995999336243,
+      0.4930001050233841,
+      2.162500157719478
+    ],
+    "arm_pose_changes_mesh": true
+  },
+  {
+    "asset": "02_IRONCLAD_Driver.blend",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "bounds_m": [
+      1.0819995999336243,
+      0.4930001050233841,
+      2.162500157719478
+    ],
+    "arm_pose_changes_mesh": true
+  },
+  {
+    "asset": "03_VESPER_Driver.blend",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "bounds_m": [
+      1.0819995999336243,
+      0.4930001050233841,
+      2.162500157719478
+    ],
+    "arm_pose_changes_mesh": true
+  },
+  {
+    "asset": "04_NOMAD_Driver.blend",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "bounds_m": [
+      1.0819995999336243,
+      0.4930001050233841,
+      2.162500157719478
+    ],
+    "arm_pose_changes_mesh": true
+  },
+  {
+    "asset": "05_APEX_SPRINT_Driver.blend",
+    "meshes": 48,
+    "triangles": 15756,
+    "bones": 16,
+    "bounds_m": [
+      1.0819995999336243,
+      0.4930001050233841,
+      2.162500157719478
+    ],
+    "arm_pose_changes_mesh": true
+  }
+]
