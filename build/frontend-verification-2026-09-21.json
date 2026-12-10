@@ -1,0 +1,143 @@
+{
+  "date": "2026-09-21",
+  "placeId": 135666456473770,
+  "sourceChecks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.Config",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.PowerUpTypes",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.VehicleStats",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.CheckpointService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.RumbleRidesMainServer",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.PowerUpService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.RaceManager",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VehicleAppearance",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VehicleSpawnerService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VoiceChatManager",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.EffectsController",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.MainMenu",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.RaceHUD",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.VehicleController",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedFirst.RumbleRidesBoot.Loading",
+        "matches": true
+      }
+    }
+  ],
+  "localChecks": {
+    "raceRegressions": 12,
+    "packagingTests": 2,
+    "compiledLuauFiles": 22
+  },
+  "studioTests": [
+    "Main menu waits without starting race",
+    "Controls modal and preference toggles exercised",
+    "Join button spawns and seats player and hides menu",
+    "Phone portrait and landscape menus visually inspected; secondary buttons >=45 pixels",
+    "Phone controls modal activated using keyboard selection; text fits",
+    "Driving touch buttons absent while menu open",
+    "Loading readiness timeout exposes retry; retry dismisses after readiness restored",
+    "Phone loading text fits and retry button height >45 pixels",
+    "957 centerline ray samples across 87 road pieces found no missing surface"
+  ],
+  "blender": {
+    "meshes": 87,
+    "triangles": 4776,
+    "exports": [
+      "build/assets/RR_BoulderRacer_GameReady.fbx",
+      "build/assets/RR_BoulderRacer_GameReady.glb"
+    ],
+    "importedIntoStudio": false
+  },
+  "pending": [
+    "Vehicle import and appearance validation",
+    "Full three-lap engine race and multiplayer playtest",
+    "Actual touch/controller hardware tests",
+    "Place save confirmation and published-server verification"
+  ],
+  "studioLeftIn": "Edit"
+}

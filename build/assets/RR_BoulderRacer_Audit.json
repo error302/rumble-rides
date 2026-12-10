@@ -1,0 +1,252 @@
+{
+  "source": "SlagBrothers_BoulderMobile.blend",
+  "collection": "RR_REDESIGN_ASSEMBLED",
+  "source_axes": {
+    "forward": "+Y",
+    "up": "+Z"
+  },
+  "fbx_axes": {
+    "forward": "-Z",
+    "up": "+Y"
+  },
+  "origin": "horizontal bounds center at ground plane",
+  "dimensions_blender_units": [
+    2.4000000953674316,
+    3.0178394317626953,
+    2.224820852279663
+  ],
+  "bounds_min": [
+    -1.2000000476837158,
+    -1.5089197158813477,
+    0.0
+  ],
+  "bounds_max": [
+    1.2000000476837158,
+    1.5089197158813477,
+    2.224820852279663
+  ],
+  "parts": [
+    {
+      "name": "SM_Veh_Chassis",
+      "vertices": 104,
+      "triangles": 156,
+      "materials": [
+        "M_Slug_Granite"
+      ]
+    },
+    {
+      "name": "SM_Veh_Axles_Exhaust",
+      "vertices": 160,
+      "triangles": 272,
+      "materials": [
+        "M_Slug_Wood",
+        "M_Slug_Rope_Bone",
+        "M_Slug_Black"
+      ]
+    },
+    {
+      "name": "SM_Veh_SteeringWheel",
+      "vertices": 48,
+      "triangles": 84,
+      "materials": [
+        "M_Slug_Wood"
+      ]
+    },
+    {
+      "name": "SM_Veh_Badge_L",
+      "vertices": 48,
+      "triangles": 80,
+      "materials": [
+        "M_Slug_TeamColor",
+        "M_Slug_Black"
+      ]
+    },
+    {
+      "name": "SM_Veh_Badge_R",
+      "vertices": 48,
+      "triangles": 80,
+      "materials": [
+        "M_Slug_TeamColor",
+        "M_Slug_Black"
+      ]
+    },
+    {
+      "name": "CH_Brute_Body",
+      "vertices": 96,
+      "triangles": 156,
+      "materials": [
+        "M_Slug_Skin_Brute"
+      ]
+    },
+    {
+      "name": "CH_Brute_FurPelt",
+      "vertices": 16,
+      "triangles": 24,
+      "materials": [
+        "M_Slug_Hair"
+      ]
+    },
+    {
+      "name": "CH_Brute_Face",
+      "vertices": 88,
+      "triangles": 148,
+      "materials": [
+        "M_Slug_Hair",
+        "M_Slug_EyeWhite",
+        "M_Slug_Black",
+        "M_Slug_Rope_Bone"
+      ]
+    },
+    {
+      "name": "CH_Brute_Hair",
+      "vertices": 72,
+      "triangles": 108,
+      "materials": [
+        "M_Slug_Hair"
+      ]
+    },
+    {
+      "name": "CH_Brute_Arms",
+      "vertices": 112,
+      "triangles": 184,
+      "materials": [
+        "M_Slug_Skin_Brute"
+      ]
+    },
+    {
+      "name": "CH_Brute_Club",
+      "vertices": 64,
+      "triangles": 104,
+      "materials": [
+        "M_Slug_Wood",
+        "M_Slug_Granite",
+        "M_Slug_Rope_Bone"
+      ]
+    },
+    {
+      "name": "CH_Brains_Body",
+      "vertices": 88,
+      "triangles": 144,
+      "materials": [
+        "M_Slug_Skin_Brains"
+      ]
+    },
+    {
+      "name": "CH_Brains_FurPelt",
+      "vertices": 16,
+      "triangles": 24,
+      "materials": [
+        "M_Slug_Hair",
+        "M_Slug_Rope_Bone"
+      ]
+    },
+    {
+      "name": "CH_Brains_Face",
+      "vertices": 96,
+      "triangles": 160,
+      "materials": [
+        "M_Slug_Hair",
+        "M_Slug_EyeWhite",
+        "M_Slug_Black",
+        "M_Slug_Skin_Brains"
+      ]
+    },
+    {
+      "name": "CH_Brains_Hair",
+      "vertices": 56,
+      "triangles": 84,
+      "materials": [
+        "M_Slug_Hair"
+      ]
+    },
+    {
+      "name": "CH_Brains_Arms",
+      "vertices": 92,
+      "triangles": 156,
+      "materials": [
+        "M_Slug_Skin_Brains"
+      ]
+    },
+    {
+      "name": "CH_Brains_Rangefinder",
+      "vertices": 80,
+      "triangles": 136,
+      "materials": [
+        "M_Slug_Rope_Bone",
+        "M_Slug_Wood",
+        "M_Slug_AmberLantern"
+      ]
+    },
+    {
+      "name": "SM_Veh_Wheel_FL",
+      "vertices": 40,
+      "triangles": 72,
+      "materials": [
+        "M_Slug_Granite",
+        "M_Slug_Wood"
+      ]
+    },
+    {
+      "name": "SM_Veh_Wheel_RL",
+      "vertices": 40,
+      "triangles": 72,
+      "materials": [
+        "M_Slug_Granite",
+        "M_Slug_Wood"
+      ]
+    },
+    {
+      "name": "SM_Veh_Wheel_RR",
+      "vertices": 40,
+      "triangles": 72,
+      "materials": [
+        "M_Slug_Granite",
+        "M_Slug_Wood"
+      ]
+    },
+    {
+      "name": "SM_Veh_Wheel_FR_Repaired",
+      "vertices": 80,
+      "triangles": 132,
+      "materials": [
+        "M_Slug_Granite",
+        "M_Slug_Wood",
+        "M_Slug_Rope_Bone"
+      ]
+    },
+    {
+      "name": "SM_Veh_Fenders",
+      "vertices": 96,
+      "triangles": 144,
+      "materials": [
+        "M_Slug_Granite"
+      ]
+    },
+    {
+      "name": "SM_Veh_Lamps",
+      "vertices": 56,
+      "triangles": 96,
+      "materials": [
+        "M_Slug_Granite",
+        "M_Slug_AmberLantern"
+      ]
+    }
+  ],
+  "triangles": 2688,
+  "mesh_count": 23,
+  "notes": [
+    "Static visual assembly with baked evaluated geometry; no rig or animation.",
+    "FBX specifies Y up / -Z forward; inspect import orientation in Roblox before use.",
+    "Scale to the gameplay chassis after import; these are Blender units, not a verified Roblox stud scale."
+  ],
+  "roundtrip": {
+    "mesh_count": 23,
+    "triangles": 2688,
+    "dimensions": [
+      2.4000000953674316,
+      3.0178394317626953,
+      2.224821090698242
+    ],
+    "max_bound_error": 1.431941853979879e-07
+  }
+}

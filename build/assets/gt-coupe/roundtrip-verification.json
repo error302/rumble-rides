@@ -1,0 +1,16 @@
+{
+  "glb_meshes": 142,
+  "glb_triangles": 46392,
+  "dimensions_metres": [
+    2.455000162124634,
+    4.860000133514404,
+    1.4690000712871552
+  ],
+  "wheel_pivot_errors_metres": {
+    "FrontLeft": 0.0,
+    "FrontRight": 0.0,
+    "RearLeft": 0.0,
+    "RearRight": 0.0
+  },
+  "roblox_import_verified": false
+}

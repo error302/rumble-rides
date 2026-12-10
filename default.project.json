@@ -1,0 +1,28 @@
+{
+  "name": "RumbleRides",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedFirst": {
+      "RumbleRidesBoot": {
+        "$path": "src/first"
+      }
+    },
+    "ReplicatedStorage": {
+      "RumbleRides": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "RumbleRidesServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "RumbleRidesClient": {
+          "$path": "src/client"
+        }
+      }
+    }
+  }
+}

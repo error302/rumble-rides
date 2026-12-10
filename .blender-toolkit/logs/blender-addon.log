@@ -1,0 +1,188 @@
+[2026-09-18 13:29:20] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-18 13:29:20] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-18 13:29:20] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-18 13:29:20] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-18 13:29:20] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-18 13:30:35] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-18 13:30:35] [INFO    ] [blender_toolkit.websocket_server] Processing command: list_objects
+[2026-09-18 13:30:35] [ERROR   ] [blender_toolkit.websocket_server] Error processing list_objects: Unknown method: list_objects
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 125, in process_command
+    raise ValueError(f"Unknown method: {method}")
+ValueError: Unknown method: list_objects
+[2026-09-18 13:30:35] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Processing command: Armature.list
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Command Armature.list completed successfully
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Processing command: Object.list
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.blendertoolkit.commands.geometry] Listing objects (type: ALL)
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Command Object.list completed successfully
+[2026-09-18 13:30:53] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-18 13:31:29] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-18 13:31:29] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-18 13:31:29] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-18 13:31:29] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-18 13:31:29] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-18 13:31:40] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-18 13:31:40] [INFO    ] [blender_toolkit.websocket_server] Processing command: Object.list
+[2026-09-18 13:31:40] [INFO    ] [blender_toolkit.blendertoolkit.commands.geometry] Listing objects (type: ALL)
+[2026-09-18 13:31:40] [INFO    ] [blender_toolkit.websocket_server] Command Object.list completed successfully
+[2026-09-18 13:31:40] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Processing command: Armature.list
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Command Armature.list completed successfully
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Processing command: Animation.list
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Command Animation.list completed successfully
+[2026-09-19 01:07:14] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:10:21] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:10:21] [INFO    ] [blender_toolkit.websocket_server] Processing command: Import.fbx
+[2026-09-19 01:10:22] [ERROR   ] [blender_toolkit.websocket_server] Error processing Import.fbx: Error: Python: Traceback (most recent call last):
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\__init__.py", line 236, in execute
+    return import_fbx.load(self, context, filepath=self.filepath, **keywords)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3556, in load
+    _()
+    ~^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3550, in _
+    root_helper.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2969, in build_hierarchy
+    child.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2929, in build_hierarchy
+    bpy.ops.object.mode_set(mode='EDIT')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Location: C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py:511
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 113, in process_command
+    result = await self.handle_import_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 219, in handle_import_command
+    return import_fbx(params.get("filepath"))
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 511, in import_fbx
+    bpy.ops.import_scene.fbx(filepath=filepath)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: Python: Traceback (most recent call last):
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\__init__.py", line 236, in execute
+    return import_fbx.load(self, context, filepath=self.filepath, **keywords)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3556, in load
+    _()
+    ~^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3550, in _
+    root_helper.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2969, in build_hierarchy
+    child.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2929, in build_hierarchy
+    bpy.ops.object.mode_set(mode='EDIT')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Location: C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py:511
+
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Processing command: Armature.list
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Command Armature.list completed successfully
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Processing command: Retargeting.autoMapBones
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.retargeting] Running fuzzy bone matching algorithm...
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.retargeting] Auto-mapped 3 bones
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.retargeting] Quality: POOR
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.retargeting] Critical bones: 3/9
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Command Retargeting.autoMapBones completed successfully
+[2026-09-19 01:10:22] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Processing command: Retargeting.autoMapBones
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.retargeting] Running fuzzy bone matching algorithm...
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.retargeting] Auto-mapped 3 bones
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.retargeting] Quality: POOR
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.retargeting] Critical bones: 3/9
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Command Retargeting.autoMapBones completed successfully
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Processing command: Retargeting.retargetAnimation
+[2026-09-19 01:11:20] [ERROR   ] [blender_toolkit.websocket_server] Error processing Retargeting.retargetAnimation: Error: ViewLayer 'ViewLayer' does not contain object 'ARM_Gravel'
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 107, in process_command
+    result = await self.handle_retargeting_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 159, in handle_retargeting_command
+    return retarget_animation(
+        params.get("sourceArmature"),
+    ...<3 lines>...
+        params.get("preserveLocation", False)
+    )
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 344, in retarget_animation
+    bpy.context.view_layer.objects.active = target
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: ViewLayer 'ViewLayer' does not contain object 'ARM_Gravel'
+
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Processing command: Animation.list
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Command Animation.list completed successfully
+[2026-09-19 01:11:20] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:12:09] [INFO    ] [blender_toolkit.websocket_server] Client connected (total: 1)
+[2026-09-19 01:12:09] [INFO    ] [blender_toolkit.websocket_server] Processing command: Retargeting.retargetAnimation
+[2026-09-19 01:12:09] [ERROR   ] [blender_toolkit.websocket_server] Error processing Retargeting.retargetAnimation: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 107, in process_command
+    result = await self.handle_retargeting_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 159, in handle_retargeting_command
+    return retarget_animation(
+        params.get("sourceArmature"),
+    ...<3 lines>...
+        params.get("preserveLocation", False)
+    )
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 348, in retarget_animation
+    bpy.ops.object.mode_set(mode='POSE')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object
+[2026-09-19 01:12:09] [INFO    ] [blender_toolkit.websocket_server] Client disconnected (total: 0)
+[2026-09-19 01:52:17] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-19 01:52:17] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-19 01:52:17] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-19 01:52:17] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-19 01:52:17] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-19 02:00:36] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-19 02:00:36] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-19 02:00:36] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-19 02:00:36] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-19 02:00:36] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:23:46] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:23:46] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 00:23:46] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 00:23:46] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 00:23:46] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:26:05] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:26:05] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 00:26:05] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 00:26:05] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 00:26:05] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:43:01] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:43:01] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 00:43:01] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 00:43:01] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 00:43:01] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:50:08] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 00:50:08] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 00:50:08] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 00:50:08] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 00:50:08] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 01:23:44] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 01:23:44] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 01:23:44] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 01:23:44] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 01:23:44] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 01:25:58] [INFO    ] [blender_toolkit] ======================================================================
+[2026-09-27 01:25:58] [INFO    ] [blender_toolkit] Blender Toolkit Logger initialized
+[2026-09-27 01:25:58] [INFO    ] [blender_toolkit] Log directory: C:\Users\user\Desktop\rumble rides\.blender-toolkit\logs
+[2026-09-27 01:25:58] [INFO    ] [blender_toolkit] Log level: INFO
+[2026-09-27 01:25:58] [INFO    ] [blender_toolkit] ======================================================================

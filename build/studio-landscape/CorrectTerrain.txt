@@ -1,0 +1,56 @@
+local w=workspace.RumbleRidesWorld
+local terrain=workspace.Terrain
+local root=w.WoodlandLandscape
+local roads=w.Track:GetChildren();table.sort(roads,function(a,b)return a:GetAttribute("RouteIndex")<b:GetAttribute("RouteIndex")end)
+local samples={};for i=1,#roads,2 do table.insert(samples,roads[i].Position)end
+local function nearest(x,z)
+ local best=math.huge;local y=30
+ for _,p in samples do local d=(p.X-x)^2+(p.Z-z)^2;if d<best then best=d;y=p.Y end end
+ return math.sqrt(best),y
+end
+local function height(x,z)
+ local d,ry=nearest(x,z)
+ local noise=math.noise(x/230,z/230,12)*30+math.noise(x/85,z/85,31)*7
+ local broad=42+noise+58*math.exp(-((x-4530)/310)^2-((z-500)/320)^2)+35*math.exp(-((x-3450)/280)^2-((z+570)/260)^2)
+ local t=math.clamp((d-48)/135,0,1);t=t*t*(3-2*t)
+ local h=(ry-2.6)*(1-t)+broad*t
+ if x>3510 and x<4480 and z> -457 and z< -329 then h=math.min(h,28)end
+ return h,d
+end
+local function folder(name)local f=Instance.new("Folder");f.Name=name;f.Parent=root;return f end
+local function part(name,size,cf,color,material,parent)
+ local p=Instance.new("Part");p.Name=name;p.Size=size;p.CFrame=cf;p.Color=color;p.Material=material or Enum.Material.SmoothPlastic
+ p.Anchored=true;p.CanCollide=false;p.CanTouch=false;p.CanQuery=false;p.TopSurface=Enum.SurfaceType.Smooth;p.BottomSurface=Enum.SurfaceType.Smooth;p.Parent=parent;return p
+end
+local function label(p,text,face,color)
+ local gui=Instance.new("SurfaceGui");gui.Face=face or Enum.NormalId.Front;gui.CanvasSize=Vector2.new(900,160);gui.LightInfluence=.2;gui.Parent=p
+ local t=Instance.new("TextLabel");t.Size=UDim2.fromScale(1,1);t.BackgroundTransparency=1;t.Font=Enum.Font.GothamBold;t.Text=text;t.TextScaled=true;t.TextColor3=color or Color3.fromRGB(235,236,226);t.Parent=gui
+end
+-- Terrain tiles preserve smooth voxel occupancy; no stacks of block-shaped hills.
+for tx=3200,4879,128 do
+ for tz=-840,839,128 do
+  local x2=math.min(tx+128,4880);local z2=math.min(tz+128,840)
+  local nx=(x2-tx)/4;local nz=(z2-tz)/4;local ny=56
+  local materials,occupancy={},{}
+  for ix=1,nx do
+   materials[ix]={};occupancy[ix]={}
+   local heights,distances={},{}
+   for iz=1,nz do heights[iz],distances[iz]=height(tx+(ix-.5)*4,tz+(iz-.5)*4)end
+   for iy=1,ny do
+    materials[ix][iy]={};occupancy[ix][iy]={};local base=-32+(iy-1)*4
+    for iz=1,nz do
+     local h=heights[iz];local fill=math.clamp((h-base)/4,0,1)
+     local mat=Enum.Material.Ground
+     local wx=tx+(ix-.5)*4;local wz=tz+(iz-.5)*4
+     local paved=distances[iz]<49 or (wx>3500 and wx<4510 and wz>-480 and wz< -329)
+     if base>h-8 and not paved then mat=(h>76 and distances[iz]>95) and Enum.Material.Rock or Enum.Material.Grass end
+     materials[ix][iy][iz]=fill>0 and mat or Enum.Material.Air;occupancy[ix][iy][iz]=fill
+    end
+   end
+  end
+  terrain:WriteVoxels(Region3.new(Vector3.new(tx,-32,tz),Vector3.new(x2,192,z2)),4,materials,occupancy)
+ end
+ root:SetAttribute("TerrainProgress",math.floor((tx-3200)/1680*100));task.wait()
+end
+
+return 'Road underlay corrected'

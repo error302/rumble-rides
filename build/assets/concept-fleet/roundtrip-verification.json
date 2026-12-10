@@ -1,0 +1,57 @@
+[
+  {
+    "name": "01_COMET",
+    "triangles": 25814,
+    "meshes": 71,
+    "wheel_pivots": 4,
+    "bounds_metres": [
+      2.4150002002716064,
+      3.8730000257492065,
+      1.627500057220459
+    ]
+  },
+  {
+    "name": "02_IRONCLAD",
+    "triangles": 26982,
+    "meshes": 73,
+    "wheel_pivots": 4,
+    "bounds_metres": [
+      2.4150002002716064,
+      5.013000011444092,
+      1.5015000402927399
+    ]
+  },
+  {
+    "name": "03_VESPER",
+    "triangles": 26080,
+    "meshes": 75,
+    "wheel_pivots": 4,
+    "bounds_metres": [
+      2.4150002002716064,
+      4.812999963760376,
+      1.2125000953674316
+    ]
+  },
+  {
+    "name": "04_NOMAD",
+    "triangles": 26814,
+    "meshes": 78,
+    "wheel_pivots": 4,
+    "bounds_metres": [
+      2.495000123977661,
+      4.575500249862671,
+      2.0949999690055847
+    ]
+  },
+  {
+    "name": "05_APEX_SPRINT",
+    "triangles": 24814,
+    "meshes": 68,
+    "wheel_pivots": 4,
+    "bounds_metres": [
+      2.4150002002716064,
+      4.633000135421753,
+      1.3094290494918823
+    ]
+  }
+]

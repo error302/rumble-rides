@@ -1,0 +1,6 @@
+.tools/
+.freebuff/
+__pycache__/
+*.pyc
+*.blend1
+build/*.zip

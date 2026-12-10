@@ -1,0 +1,89 @@
+{
+  "source": "C:\\Users\\user\\Desktop\\rumble rides\\SlagBrothers_BoulderMobile.blend",
+  "collections": [
+    {
+      "name": "CH_SlagBrother_Standing_Archive",
+      "meshes": 51,
+      "triangles": 7780
+    },
+    {
+      "name": "CH_SlagBrothers_Duo",
+      "meshes": 18,
+      "triangles": 9048
+    },
+    {
+      "name": "Collection",
+      "meshes": 1,
+      "triangles": 188
+    },
+    {
+      "name": "RR_CAR_Boulder",
+      "meshes": 26,
+      "triangles": 1488
+    },
+    {
+      "name": "RR_CHAR_Drivers",
+      "meshes": 57,
+      "triangles": 3100
+    },
+    {
+      "name": "RR_PROP_Club",
+      "meshes": 4,
+      "triangles": 188
+    },
+    {
+      "name": "RR_REDESIGN_ASSEMBLED",
+      "meshes": 87,
+      "triangles": 4776
+    },
+    {
+      "name": "STAGE2_SlugBrothers_Production",
+      "meshes": 23,
+      "triangles": 2688
+    },
+    {
+      "name": "VEH_BoulderMobile",
+      "meshes": 11,
+      "triangles": 832
+    },
+    {
+      "name": "VEH_BoulderMobile_Details",
+      "meshes": 12,
+      "triangles": 824
+    }
+  ],
+  "armatures": [
+    {
+      "name": "ARM_Gravel",
+      "bones": 6
+    },
+    {
+      "name": "ARM_Gravel__WEDGED",
+      "bones": 6
+    },
+    {
+      "name": "ARM_Gravel_FRESH.001",
+      "bones": 6
+    },
+    {
+      "name": "ARM_Rock",
+      "bones": 6
+    },
+    {
+      "name": "ARM_Rock__WEDGED",
+      "bones": 6
+    },
+    {
+      "name": "MixamoProxy",
+      "bones": 13
+    }
+  ],
+  "actions": [
+    "ARM_Gravel_idle",
+    "ARM_Gravel_walk",
+    "ARM_Rock_idle",
+    "ARM_Rock_walk",
+    "MixamoProxy_idle",
+    "MixamoProxy_walk"
+  ]
+}

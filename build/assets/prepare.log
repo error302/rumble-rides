@@ -1,0 +1,195 @@
+00:05.422  blend            | Read blend: "C:\Users\user\Desktop\rumble rides\SlagBrothers_BoulderMobile.blend"
+
+FBX export starting... 'C:\\Users\\user\\Desktop\\rumble rides\\build\\assets\\RR_BoulderRacer_GameReady.fbx'
+export finished in 0.1829 sec.
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+17:10:17 | INFO: Starting glTF 2.0 export
+17:10:17 | INFO: Extracting primitive: RR_AxleStrap_Front_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_AxleStrap_Rear_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Car_CockpitFloor_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Car_CockpitRim_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Car_HoodBoulder_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Car_MainBoulder_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Club_GripWrap_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Club_Handle_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Club_HandSocket_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Club_Head_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Club_HeadBand_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Arm_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Arm_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Body_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Brow_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Brow_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Eye_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Eye_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_EyeGlint_0.12_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_EyeGlint_-0.12_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairCap_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairHighlight_0_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairHighlight_1_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairHighlight_2_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairTuft_1_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairTuft_2_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairTuft_3_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairTuft_4_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_HairTuft_5_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Hand_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Hand_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Head_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Iris_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Iris_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Mouth_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Nose_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Pupil_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Pupil_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Driver_Rock_Tongue_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Fender_FL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Fender_FR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Fender_RL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Fender_RR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Hub_FL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Hub_FR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Hub_RL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Hub_RR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Lamp_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Lamp_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_LampHousing_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_LampHousing_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_LogAxle_Front_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_LogAxle_Rear_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_NumberMark_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_NumberPlaque_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Arm_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Arm_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Body_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Brow_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Brow_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Eye_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Eye_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_EyeGlint_0.12_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_EyeGlint_-0.12_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairCap_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairHighlight_0_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairHighlight_1_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairHighlight_2_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairTuft_1_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairTuft_2_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairTuft_3_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairTuft_4_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_HairTuft_5_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Hand_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Hand_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Head_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Iris_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Iris_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Mouth_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Nose_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Pupil_L_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Pupil_R_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Passenger_Gravel_Tongue_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Wheel_FL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Wheel_FR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Wheel_RL_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Extracting primitive: RR_Wheel_RR_Mesh.001
+17:10:17 | INFO: Primitives created: 1
+17:10:17 | INFO: Finished glTF 2.0 export in 0.5526714324951172 s
+C:\Users\user\Desktop\rumble rides\tools\prepare_blender_asset.py:103: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+C:\Users\user\Desktop\rumble rides\tools\prepare_blender_asset.py:133: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes=True
+00:08.657  image.write      | ERROR OpenImageIO write failed: Could not open file "\.thumbnails\large\blender_8836_f589b6026cb1cc6e26d6616259804608.png.png"
+01:06.516  render           | Saved: 'C:\Users\user\Desktop\rumble rides\build\assets\RR_BoulderRacer_Preview.png'
+
+FBX version: 7400
+Info: Saved as "RR_BoulderRacer_Preview.blend"
+ASSET_AUDIT:{"source": "SlagBrothers_BoulderMobile.blend", "collection": "RR_REDESIGN_ASSEMBLED", "source_axes": {"forward": "+Y", "up": "+Z"}, "fbx_axes": {"forward": "-Z", "up": "+Y"}, "origin": "horizontal bounds center at ground plane", "dimensions_blender_units": [2.513700008392334, 3.364999771118164, 2.1230356693267822], "bounds_min": [-1.256850004196167, -1.682499885559082, 0.0], "bounds_max": [1.256850004196167, 1.682499885559082, 2.1230356693267822], "triangles": 4776, "mesh_count": 87, "notes": ["Static visual assembly with baked evaluated geometry; no rig or animation.", "FBX specifies Y up / -Z forward; inspect import orientation in Roblox before use.", "Scale to the gameplay chassis after import; these are Blender units, not a verified Roblox stud scale."], "roundtrip": {"mesh_count": 87, "triangles": 4776, "dimensions": [2.513700008392334, 3.364999771118164, 2.1230359077453613], "max_bound_error": 1.2667081250583578e-07}}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

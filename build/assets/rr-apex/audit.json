@@ -1,0 +1,531 @@
+{
+  "asset": "RR Apex stylized coupe v2",
+  "units": "metres",
+  "forward": "+Y",
+  "up": "+Z",
+  "mesh_count": 130,
+  "triangles": 44506,
+  "status": "Blender study; not imported or driving-verified in Roblox",
+  "parts": [
+    {
+      "name": "Body shell",
+      "triangles": 9842
+    },
+    {
+      "name": "Cabin glazing",
+      "triangles": 236
+    },
+    {
+      "name": "Roof panel",
+      "triangles": 360
+    },
+    {
+      "name": "Canopy pillar",
+      "triangles": 188
+    },
+    {
+      "name": "Canopy pillar.001",
+      "triangles": 188
+    },
+    {
+      "name": "Side skirt",
+      "triangles": 188
+    },
+    {
+      "name": "Side intake",
+      "triangles": 188
+    },
+    {
+      "name": "Door handle",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror stem",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror housing",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror glass",
+      "triangles": 188
+    },
+    {
+      "name": "Canopy pillar.002",
+      "triangles": 188
+    },
+    {
+      "name": "Canopy pillar.003",
+      "triangles": 188
+    },
+    {
+      "name": "Side skirt.001",
+      "triangles": 188
+    },
+    {
+      "name": "Side intake.001",
+      "triangles": 188
+    },
+    {
+      "name": "Door handle.001",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror stem.001",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror housing.001",
+      "triangles": 188
+    },
+    {
+      "name": "Mirror glass.001",
+      "triangles": 188
+    },
+    {
+      "name": "Front splitter",
+      "triangles": 188
+    },
+    {
+      "name": "Front central intake",
+      "triangles": 188
+    },
+    {
+      "name": "Front brake duct",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp recess",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp strip",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp strip.001",
+      "triangles": 188
+    },
+    {
+      "name": "Rear lamp housing",
+      "triangles": 188
+    },
+    {
+      "name": "Rear LED",
+      "triangles": 188
+    },
+    {
+      "name": "Exhaust",
+      "triangles": 380
+    },
+    {
+      "name": "Front brake duct.001",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp recess.001",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp strip.002",
+      "triangles": 188
+    },
+    {
+      "name": "Headlamp strip.003",
+      "triangles": 188
+    },
+    {
+      "name": "Rear lamp housing.001",
+      "triangles": 188
+    },
+    {
+      "name": "Rear LED.001",
+      "triangles": 188
+    },
+    {
+      "name": "Exhaust.001",
+      "triangles": 380
+    },
+    {
+      "name": "Rear diffuser",
+      "triangles": 188
+    },
+    {
+      "name": "Diffuser vane",
+      "triangles": 188
+    },
+    {
+      "name": "Diffuser vane.001",
+      "triangles": 188
+    },
+    {
+      "name": "Diffuser vane.002",
+      "triangles": 188
+    },
+    {
+      "name": "Diffuser vane.003",
+      "triangles": 188
+    },
+    {
+      "name": "Diffuser vane.004",
+      "triangles": 188
+    },
+    {
+      "name": "Wing upright",
+      "triangles": 188
+    },
+    {
+      "name": "Wing upright.001",
+      "triangles": 188
+    },
+    {
+      "name": "Rear wing",
+      "triangles": 188
+    },
+    {
+      "name": "Wing endplate",
+      "triangles": 188
+    },
+    {
+      "name": "Wing endplate.001",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Tire",
+      "triangles": 1536
+    },
+    {
+      "name": "FrontLeft_Rim",
+      "triangles": 572
+    },
+    {
+      "name": "FrontLeft_Barrel",
+      "triangles": 572
+    },
+    {
+      "name": "FrontLeft_Rotor",
+      "triangles": 572
+    },
+    {
+      "name": "FrontLeft_Spoke",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.001",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.002",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.003",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.004",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.005",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.006",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.007",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.008",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Spoke.009",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Hub",
+      "triangles": 380
+    },
+    {
+      "name": "FrontLeft_Caliper",
+      "triangles": 188
+    },
+    {
+      "name": "FrontLeft_Lug",
+      "triangles": 140
+    },
+    {
+      "name": "FrontLeft_Lug.001",
+      "triangles": 140
+    },
+    {
+      "name": "FrontLeft_Lug.002",
+      "triangles": 140
+    },
+    {
+      "name": "FrontLeft_Lug.003",
+      "triangles": 140
+    },
+    {
+      "name": "FrontLeft_Lug.004",
+      "triangles": 140
+    },
+    {
+      "name": "RearLeft_Tire",
+      "triangles": 1536
+    },
+    {
+      "name": "RearLeft_Rim",
+      "triangles": 572
+    },
+    {
+      "name": "RearLeft_Barrel",
+      "triangles": 572
+    },
+    {
+      "name": "RearLeft_Rotor",
+      "triangles": 572
+    },
+    {
+      "name": "RearLeft_Spoke",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.001",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.002",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.003",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.004",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.005",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.006",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.007",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.008",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Spoke.009",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Hub",
+      "triangles": 380
+    },
+    {
+      "name": "RearLeft_Caliper",
+      "triangles": 188
+    },
+    {
+      "name": "RearLeft_Lug",
+      "triangles": 140
+    },
+    {
+      "name": "RearLeft_Lug.001",
+      "triangles": 140
+    },
+    {
+      "name": "RearLeft_Lug.002",
+      "triangles": 140
+    },
+    {
+      "name": "RearLeft_Lug.003",
+      "triangles": 140
+    },
+    {
+      "name": "RearLeft_Lug.004",
+      "triangles": 140
+    },
+    {
+      "name": "FrontRight_Tire",
+      "triangles": 1536
+    },
+    {
+      "name": "FrontRight_Rim",
+      "triangles": 572
+    },
+    {
+      "name": "FrontRight_Barrel",
+      "triangles": 572
+    },
+    {
+      "name": "FrontRight_Rotor",
+      "triangles": 572
+    },
+    {
+      "name": "FrontRight_Spoke",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.001",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.002",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.003",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.004",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.005",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.006",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.007",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.008",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Spoke.009",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Hub",
+      "triangles": 380
+    },
+    {
+      "name": "FrontRight_Caliper",
+      "triangles": 188
+    },
+    {
+      "name": "FrontRight_Lug",
+      "triangles": 140
+    },
+    {
+      "name": "FrontRight_Lug.001",
+      "triangles": 140
+    },
+    {
+      "name": "FrontRight_Lug.002",
+      "triangles": 140
+    },
+    {
+      "name": "FrontRight_Lug.003",
+      "triangles": 140
+    },
+    {
+      "name": "FrontRight_Lug.004",
+      "triangles": 140
+    },
+    {
+      "name": "RearRight_Tire",
+      "triangles": 1536
+    },
+    {
+      "name": "RearRight_Rim",
+      "triangles": 572
+    },
+    {
+      "name": "RearRight_Barrel",
+      "triangles": 572
+    },
+    {
+      "name": "RearRight_Rotor",
+      "triangles": 572
+    },
+    {
+      "name": "RearRight_Spoke",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.001",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.002",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.003",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.004",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.005",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.006",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.007",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.008",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Spoke.009",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Hub",
+      "triangles": 380
+    },
+    {
+      "name": "RearRight_Caliper",
+      "triangles": 188
+    },
+    {
+      "name": "RearRight_Lug",
+      "triangles": 140
+    },
+    {
+      "name": "RearRight_Lug.001",
+      "triangles": 140
+    },
+    {
+      "name": "RearRight_Lug.002",
+      "triangles": 140
+    },
+    {
+      "name": "RearRight_Lug.003",
+      "triangles": 140
+    },
+    {
+      "name": "RearRight_Lug.004",
+      "triangles": 140
+    }
+  ]
+}

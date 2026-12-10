@@ -1,0 +1,21 @@
+local M=modules.RaceDisplayMath
+assert(math.abs(M.kmh(100)-100.8)<0.00001)
+assert(M.kmh(-1)==0)
+assert(M.time(65.123)=='01:05.123')
+assert(M.fov(999,68,false)==76 and M.fov(999,68,true)==68)
+assert(M.fov(0,0,false)==55)
+local once=M.alpha(8,1/30)
+local twice=1-(1-M.alpha(8,1/60))^2
+assert(math.abs(once-twice)<1e-9,'camera smoothing depends on frame rate')
+local c=M.newClock(10)
+assert(M.lap(c,2,40) and c.last==30)
+assert(not M.lap(c,2,41) and c.lapStart==40,'duplicate progress resets lap timer')
+assert(not M.lap(c,1,42),'old packet regresses lap')
+assert(M.lap(c,3,65) and c.best==25)
+c.finish=70
+assert(not M.lap(c,4,72),'finished timer advanced')
+local skipped=M.newClock(0); M.lap(skipped,3,100)
+assert(skipped.last==nil,'missed laps became a fabricated record')
+local x,y=M.project(50,100,0,0,100,200,200,200,10)
+assert(x==100 and y==100)
+print('Race display units, timing, map and camera regression checks passed')

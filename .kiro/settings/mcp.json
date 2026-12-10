@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "C:\\Users\\user\\AppData\\Roaming\\Python\\Python314\\Scripts\\blender-mcp.exe",
+      "env": {
+        "BLENDER_HOST": "localhost",
+        "BLENDER_PORT": "9876"
+      },
+      "disabled": false,
+      "autoApprove": [
+        "get_scene_info",
+        "get_viewport_screenshot",
+        "get_object_info",
+        "get_node_info",
+        "execute_code"
+      ]
+    }
+  }
+}

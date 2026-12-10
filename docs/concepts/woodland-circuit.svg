@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780">
+<rect width="1200" height="780" fill="#10151b"/>
+<g font-family="Arial,sans-serif" fill="#f2f4f7"><text x="60" y="65" font-size="30" font-weight="bold">RUMBLE RIDES / WOODLAND CIRCUIT</text><text x="60" y="99" font-size="17" fill="#a4aebc">Original layout proposal · schematic only · not installed</text></g>
+<g fill="#1c342f"><ellipse cx="350" cy="340" rx="240" ry="180"/><ellipse cx="855" cy="305" rx="230" ry="150"/></g>
+<path id="route" d="M 265 615 L 900 615 Q 1070 615 1070 515 Q 1070 455 985 455 L 885 455 Q 800 455 845 385 Q 890 320 810 305 Q 720 287 760 220 Q 810 140 710 148 L 550 175 Q 510 180 530 240 Q 560 310 480 325 Q 390 340 420 408 Q 450 470 355 468 L 220 468 Q 130 468 130 545 Q 130 615 265 615" fill="none" stroke="#394049" stroke-width="31" stroke-linejoin="round"/>
+<use href="#route" fill="none" stroke="#e7e9eb" stroke-width="16"/>
+<path d="M 290 656 L 850 656 Q 915 654 956 616" fill="none" stroke="#949eaa" stroke-width="6"/>
+<path d="M 410 599 V 632" stroke="#ec4545" stroke-width="8"/><path d="M 570 615 l -22 -12 v 24 z" fill="#d73737"/>
+<g fill="#ec4545"><circle cx="1068" cy="513" r="8"/><circle cx="758" cy="227" r="8"/><circle cx="422" cy="402" r="8"/><circle cx="135" cy="531" r="8"/></g>
+<g font-family="Arial,sans-serif" fill="#f2f4f7" font-size="19"><text x="420" y="582">PIT STRAIGHT / OVERTAKING</text><text x="880" y="430">HEAVY BRAKING</text><text x="804" y="245">UPHILL ESSES</text><text x="275" y="282">RIDGE CREST</text><text x="210" y="432">TECHNICAL DESCENT</text><text x="61" y="699">FINAL HAIRPIN</text><text x="463" y="689" font-size="15" fill="#a4aebc">Separate pit lane · ample runoff · wide racing surface</text><text x="60" y="746" font-size="16" fill="#a4aebc">Next validation: turn radii, elevation, checkpoints, lap duration and mobile performance.</text></g>
+</svg>

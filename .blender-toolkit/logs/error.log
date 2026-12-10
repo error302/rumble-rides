@@ -1,0 +1,82 @@
+[2026-09-18 13:30:35] [ERROR   ] [blender_toolkit.websocket_server] Error processing list_objects: Unknown method: list_objects
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 125, in process_command
+    raise ValueError(f"Unknown method: {method}")
+ValueError: Unknown method: list_objects
+[2026-09-19 01:10:22] [ERROR   ] [blender_toolkit.websocket_server] Error processing Import.fbx: Error: Python: Traceback (most recent call last):
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\__init__.py", line 236, in execute
+    return import_fbx.load(self, context, filepath=self.filepath, **keywords)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3556, in load
+    _()
+    ~^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3550, in _
+    root_helper.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2969, in build_hierarchy
+    child.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2929, in build_hierarchy
+    bpy.ops.object.mode_set(mode='EDIT')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Location: C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py:511
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 113, in process_command
+    result = await self.handle_import_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 219, in handle_import_command
+    return import_fbx(params.get("filepath"))
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 511, in import_fbx
+    bpy.ops.import_scene.fbx(filepath=filepath)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: Python: Traceback (most recent call last):
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\__init__.py", line 236, in execute
+    return import_fbx.load(self, context, filepath=self.filepath, **keywords)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3556, in load
+    _()
+    ~^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 3550, in _
+    root_helper.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2969, in build_hierarchy
+    child.build_hierarchy(fbx_tmpl, settings, scene, view_layer)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx\import_fbx.py", line 2929, in build_hierarchy
+    bpy.ops.object.mode_set(mode='EDIT')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Location: C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py:511
+
+[2026-09-19 01:11:20] [ERROR   ] [blender_toolkit.websocket_server] Error processing Retargeting.retargetAnimation: Error: ViewLayer 'ViewLayer' does not contain object 'ARM_Gravel'
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 107, in process_command
+    result = await self.handle_retargeting_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 159, in handle_retargeting_command
+    return retarget_animation(
+        params.get("sourceArmature"),
+    ...<3 lines>...
+        params.get("preserveLocation", False)
+    )
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 344, in retarget_animation
+    bpy.context.view_layer.objects.active = target
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error: ViewLayer 'ViewLayer' does not contain object 'ARM_Gravel'
+
+[2026-09-19 01:12:09] [ERROR   ] [blender_toolkit.websocket_server] Error processing Retargeting.retargetAnimation: Operator bpy.ops.object.mode_set.poll() Context missing active object
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 107, in process_command
+    result = await self.handle_retargeting_command(method, params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\websocket_server.py", line 159, in handle_retargeting_command
+    return retarget_animation(
+        params.get("sourceArmature"),
+    ...<3 lines>...
+        params.get("preserveLocation", False)
+    )
+  File "C:\Users\user\AppData\Roaming\Blender Foundation\Blender\5.2\scripts\addons\blendertoolkit\retargeting.py", line 348, in retarget_animation
+    bpy.ops.object.mode_set(mode='POSE')
+    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+RuntimeError: Operator bpy.ops.object.mode_set.poll() Context missing active object

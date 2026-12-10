@@ -1,0 +1,122 @@
+{
+  "date": "2026-09-21",
+  "placeId": 135666456473770,
+  "sourceChecks": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.Config",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.PowerUpTypes",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ReplicatedStorage.RumbleRides.VehicleStats",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.CheckpointService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.RumbleRidesMainServer",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.PowerUpService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.RaceManager",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VehicleAppearance",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VehicleSpawnerService",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "ServerScriptService.RumbleRidesServer.Services.VoiceChatManager",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.EffectsController",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.RaceHUD",
+        "matches": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "path": "StarterPlayer.StarterPlayerScripts.RumbleRidesClient.VehicleController",
+        "matches": true
+      }
+    }
+  ],
+  "studioTests": [
+    "player vehicle spawned and seat weld created",
+    "Racing state observed",
+    "HUD displayed one racer and lap 1/3",
+    "acceleration retest upright after ground-alignment correction",
+    "Space plus steering retest retained SeatWeld",
+    "archived TrackSets and RR_Prototype01 moved into ServerStorage during Play",
+    "optional visual absent: fallback vehicle spawned"
+  ],
+  "localChecks": {
+    "raceRegressions": 11,
+    "packagingTests": 2,
+    "compiledLuauFiles": 19
+  },
+  "pending": [
+    "BoulderMobileVisual import and appearance verification",
+    "three-lap engine race",
+    "two-client race and disconnection/respawn testing",
+    "rocket interaction test",
+    "touch/controller hardware test",
+    "place save confirmation",
+    "published-server test",
+    "broader game design features"
+  ],
+  "studioLeftIn": "Edit"
+}

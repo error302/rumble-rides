@@ -1,0 +1,258 @@
+{
+  "source": "CreepyCoupe_GruesomeTwosome.blend",
+  "collection": "CREEPY_COUPE_PRODUCTION",
+  "source_axes": {
+    "forward": "+Y",
+    "up": "+Z"
+  },
+  "fbx_axes": {
+    "forward": "-Z",
+    "up": "+Y"
+  },
+  "origin": "horizontal bounds center at ground plane",
+  "dimensions_blender_units": [
+    2.380000114440918,
+    3.537240505218506,
+    2.857882499694824
+  ],
+  "bounds_min": [
+    -1.190000057220459,
+    -1.768620252609253,
+    0.0
+  ],
+  "bounds_max": [
+    1.190000057220459,
+    1.768620252609253,
+    2.857882499694824
+  ],
+  "parts": [
+    {
+      "name": "SM_Creepy_Lanterns",
+      "vertices": 220,
+      "triangles": 392,
+      "materials": [
+        "M_Creepy_WroughtIron",
+        "M_Creepy_EctoGlow",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_EctoGlow",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "SM_Creepy_OrganPipes",
+      "vertices": 308,
+      "triangles": 532,
+      "materials": [
+        "M_Creepy_GothicBrass",
+        "M_Creepy_EctoGlow",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_EctoGlow",
+        "M_Creepy_WroughtIron"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Wheel_RL",
+      "vertices": 152,
+      "triangles": 252,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Wheel_RR",
+      "vertices": 152,
+      "triangles": 252,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Canopy",
+      "vertices": 272,
+      "triangles": 432,
+      "materials": [
+        "M_Creepy_HearsePlum",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_HearsePlum",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Belfry",
+      "vertices": 212,
+      "triangles": 340,
+      "materials": [
+        "M_Creepy_DecayedWood",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_DecayedWood",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Gargoyle",
+      "vertices": 92,
+      "triangles": 144,
+      "materials": [
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Wheel_FL",
+      "vertices": 300,
+      "triangles": 392,
+      "materials": [
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Wheel_FR",
+      "vertices": 300,
+      "triangles": 392,
+      "materials": [
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "CH_BigGruesome_Body",
+      "vertices": 32,
+      "triangles": 48,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_CapeBlack"
+      ]
+    },
+    {
+      "name": "CH_BigGruesome_Head",
+      "vertices": 232,
+      "triangles": 372,
+      "materials": [
+        "M_Creepy_MonsterSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_White",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_MonsterSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_White",
+        "M_Creepy_CapeBlack"
+      ]
+    },
+    {
+      "name": "CH_BigGruesome_Arms",
+      "vertices": 144,
+      "triangles": 232,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_MonsterSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_MonsterSkin"
+      ]
+    },
+    {
+      "name": "CH_LittleGruesome_Body",
+      "vertices": 52,
+      "triangles": 80,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_BloodRed",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_BloodRed",
+        "M_Creepy_GothicBrass"
+      ]
+    },
+    {
+      "name": "CH_LittleGruesome_Head",
+      "vertices": 164,
+      "triangles": 264,
+      "materials": [
+        "M_Creepy_VampireSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_White",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_VampireSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_White",
+        "M_Creepy_CapeBlack"
+      ]
+    },
+    {
+      "name": "CH_LittleGruesome_Arms",
+      "vertices": 60,
+      "triangles": 96,
+      "materials": [
+        "M_Creepy_CapeBlack",
+        "M_Creepy_VampireSkin",
+        "M_Creepy_CapeBlack",
+        "M_Creepy_VampireSkin"
+      ]
+    },
+    {
+      "name": "SM_Creepy_SteeringWheel",
+      "vertices": 80,
+      "triangles": 140,
+      "materials": [
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron"
+      ]
+    },
+    {
+      "name": "SM_Creepy_Chassis",
+      "vertices": 200,
+      "triangles": 308,
+      "materials": [
+        "M_Creepy_HearsePlum",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron",
+        "M_Creepy_HearsePlum",
+        "M_Creepy_GothicBrass",
+        "M_Creepy_WroughtIron"
+      ]
+    }
+  ],
+  "triangles": 4668,
+  "mesh_count": 17,
+  "notes": [
+    "Production vehicle asset: The Creepy Coupe & The Gruesome Twosome.",
+    "FBX specifies Y up / -Z forward; inspect import orientation in Roblox before use.",
+    "Scale to the gameplay chassis after import; these are Blender units, not a verified Roblox stud scale."
+  ],
+  "roundtrip": {
+    "mesh_count": 17,
+    "triangles": 4668,
+    "dimensions": [
+      2.380000114440918,
+      3.537240505218506,
+      2.857882499694824
+    ],
+    "max_bound_error": 2.384185791015625e-07
+  }
+}
